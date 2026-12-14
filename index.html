@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Son bir haftanız nasıldı?</title>
+<meta name="claude:search" content="Depresyon, anksiyete ve stres belirtilerini uyarlamalı olarak, yanıtlara göre seçilen az sayıda soruyla tarayan, yalnızca Türkçe bir anket. Kişi son bir haftasıyla ilgili soruları tek tek yanıtlar; sonunda üç alan için sade dilde bir düzey ve atılabilecek adımlar görür. Oyun tarzı ve ağaç temalı: her yanıtla büyüyen, netleşen alanın dalı çiçek açan bir ağaç; iri, yuvarlak ve basılınca zıplayan yanıt düğmeleri. Tanı koymaz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1a1f);--ink:light-dark(#14232b,#e9f0f2);--mute:light-dark(#52646d,#9fb2ba);
+ --line:light-dark(#d6e0e4,#2a3c44);--tint:light-dark(#eef4f6,#16262d);--main:light-dark(#0b4f6c,#5fb3d4);
+ --mainink:light-dark(#ffffff,#0f1a1f);--red:#c8102e;
+ --l0:light-dark(#cfe6d6,#2f5a3d);--l1:light-dark(#f3e3a6,#6b5a1d);--l2:light-dark(#f4c38c,#7a4c1c);--l3:light-dark(#ec9478,#8a3b26);--l4:light-dark(#d95b5b,#a3343a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:800;letter-spacing:-0.01em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--main);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.tr-pop{transform-box:fill-box;transform-origin:center;animation:trpop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes trpop{from{transform:scale(0)}}
+.tr-glow{opacity:.85;animation:trglow 1.4s ease-in-out infinite alternate}
+@keyframes trglow{to{opacity:.35}}
+.tr-sway{animation:trsway 6s ease-in-out infinite alternate}
+@keyframes trsway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media (prefers-reduced-motion: reduce){.tr-pop,.tr-glow,.tr-sway{animation:none}}
+</style>
+<script src="config.js"></script>
+<style>.livenote{font-size:15px;background:light-dark(#fff6d6,#2c2610);border-radius:14px;padding:10px 14px;margin:0 0 14px}</style>
+</head>
+<body>
+
+<style>
+.sos{background:var(--red);color:#fff;font-size:15px}
+.sos .wrap{padding-block:9px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline}
+.sos b{font-weight:800}
+.top{background:var(--main);color:var(--mainink)}
+.top .wrap{padding-block:16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.top .brand{font-weight:800;font-size:17px}
+.top .meta{font-size:14px;opacity:.85}
+</style>
+<header class="top"><div class="wrap"><span class="brand">Ruh hâli kısa taraması</span><span class="hud" id="hud" aria-label="Alanların durumu"></span></div></header>
+
+<style>
+main{padding-block:32px 48px}
+.screen h1{font-size:clamp(30px,6vw,44px);margin-bottom:14px}
+.screen p{margin:0 0 14px}
+.lede{font-size:19px;color:var(--mute);max-width:58ch}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+@media(max-width:560px){.facts{grid-template-columns:1fr}}
+.facts div{background:var(--tint);padding:14px 16px}
+.facts b{display:block;font-size:22px;font-weight:800}
+.facts span{font-size:14.5px;color:var(--mute)}
+.choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 20px}
+@media(max-width:560px){.choose{grid-template-columns:1fr}}
+.pick{border:2px solid var(--line);background:var(--bg);text-align:left;padding:16px 18px;cursor:pointer;min-height:64px}
+.pick b{display:block;font-size:18px}.pick span{color:var(--mute);font-size:15px}
+.pick[aria-pressed=true]{border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main)}
+.btn{background:var(--main);color:var(--mainink);border:0;padding:15px 26px;min-height:54px;font-weight:700;font-size:18px;cursor:pointer}
+.btn.ghost{background:none;color:var(--main);border:2px solid var(--line)}
+.fine{font-size:14.5px;color:var(--mute);margin-top:18px}
+</style>
+<main><div class="wrap">
+
+<style>
+/* ---- Fener sahnesi (özgün çizim, satır içi SVG) ---- */
+.scene{position:relative;margin:0 0 22px;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe4f4,#eef8fc)}
+.scene .tw svg{display:block;width:100%}
+.scene svg{display:block;width:100%;height:auto}
+#sc-q svg{height:180px}
+#sc-q .cap{min-height:0;padding:8px 14px 10px;font-size:14.5px}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0d2433;color:#e9f3f7;padding:10px 16px 12px;font-size:15.5px;line-height:1.4;min-height:58px}
+.cap b{color:#ffd86b}
+.cap .dots{display:flex;gap:6px;flex:none}.cap .dots i{width:8px;height:8px;border-radius:50%;background:#3c5f70}.cap .dots i.on{background:#ffd86b}
+.cap button{background:none;border:1px solid #6d8fa0;color:#e9f3f7;padding:6px 10px;cursor:pointer;font-size:14px;flex:none;min-height:36px}
+.wv{animation:wv 6s linear infinite}.wv2{animation:wv 9s linear infinite reverse}
+@keyframes wv{to{transform:translateX(-120px)}}
+.sweep{animation:sw 5s ease-in-out infinite alternate}
+@keyframes sw{from{transform:rotate(-6deg)}to{transform:rotate(16deg)}}
+.beam{transition:transform .7s ease;transform-box:view-box}
+.fog{transition:opacity 1s ease}
+.lamp{animation:gl 2.4s ease-in-out infinite alternate}
+@keyframes gl{from{opacity:.75}to{opacity:1}}
+.bob{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.star{animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
+.sky{transition:opacity 2.5s ease}
+.sun{transition:transform 3s ease}
+.blink{animation:tw 1s ease-in-out infinite alternate}
+/* nefes: dalgada yükselen tekne */
+.tide svg{width:200px;max-width:100%;display:block;border-radius:12px;background:#0d2433}
+.tide .boat{transition:transform 5s ease-in-out;transform:translateY(16px)}
+.tide.in .boat{transform:translateY(-16px)}
+.tide .water{transition:transform 5s ease-in-out;transform:translateY(14px)}
+.tide.in .water{transform:translateY(-12px)}
+.stones{display:block;width:100%;max-width:340px;margin-top:12px}
+.stones circle{transition:fill .4s ease}
+</style>
+<section class="screen" id="s-intro">
+ <div class="igrid"><div class="icol-a">
+  <div class="scene" id="sc-intro"></div>
+ </div><div class="icol-b">
+  <h1>Son bir haftanız nasıldı?</h1>
+  <p class="lede">Kısa birkaç soruyla son bir haftadaki depresyon, kaygı ve stres belirtilerinizi gözden geçirin. Sonunda neye dikkat edebileceğinizi ve kime başvurabileceğinizi göreceksiniz.</p>
+  <div class="facts">
+    <div><b>6–20 soru</b><span>sorular yanıtlarınıza göre seçilir</span></div>
+    <div><b>İsimsiz</b><span>yalnızca yanıtlar, sınıf ortalaması için gönderilir</span></div>
+    <div><b>Tanı değildir</b><span>bir uzmanla görüşmenin yerini tutmaz</span></div>
+  </div>
+  <p>Her yanıtınızdan sonra, durumunuzu en iyi netleştirecek bir sonraki soru seçilir. Belirtileriniz yeterince netleşince test kendiliğinden biter; bu yüzden soru sayısı kişiden kişiye değişir.</p>
+  <p class="livenote"><b>Canlı ders gösterimi.</b> Yanıtların isimsiz olarak sınıf ortalamasına eklenir; ad, e-posta ya da cihaz bilgisi alınmaz. Katılmak gönüllüdür, istediğin an bırakabilirsin.</p><button class="btn" type="button" id="start">Başla</button>
+  <p class="fine">Sorular, Depresyon Anksiyete Stres Ölçeği'nin (DASS) Türkçe uyarlamasından alınmıştır (Uncu, Bayram ve Bilgel).</p>
+ </div></div>
+</section>
+
+<style>
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.prog .bar{flex:1;height:8px;background:var(--tint);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--main);transition:width .25s}
+.prog span{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.when{font-size:15px;color:var(--mute);margin-bottom:8px;font-weight:600}
+.qtext{font-size:clamp(24px,4.4vw,32px);font-weight:700;line-height:1.25;margin:0 0 26px;min-height:2.5em}
+.answers{display:grid;gap:10px}
+.ans{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);padding:16px 18px;min-height:62px;cursor:pointer;font-size:18px;font-weight:600}
+.ans .n{display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border:2px solid var(--line);font-size:15px;color:var(--mute)}
+.ans:hover{border-color:var(--main)}
+.ans[aria-checked=true]{border-color:var(--main);background:var(--tint)}
+.ans[aria-checked=true] .n{background:var(--main);border-color:var(--main);color:var(--mainink)}
+.qnav{display:flex;justify-content:space-between;gap:12px;margin-top:22px;align-items:center}
+.link{background:none;border:0;color:var(--main);font-weight:700;cursor:pointer;padding:10px 0;min-height:44px}
+.link:disabled{color:var(--line);cursor:default}
+.hint{font-size:14px;color:var(--mute)}
+@media(max-width:560px){.hint{display:none}}
+</style>
+<style>
+/* "Bu soru neden seçildi?" paneli */
+.qgrid{display:block}
+.why{padding:0!important;margin-top:24px;border:3px solid var(--line);border-radius:22px;background:var(--bg);overflow:hidden;box-shadow:0 5px 0 var(--line)}
+.why summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:14px 18px;background:light-dark(#0d2433,#0a1820);color:#fff}
+.why summary::-webkit-details-marker{display:none}
+.why summary svg{flex:none}
+.why summary b{font-family:"Fredoka","Nunito",sans-serif;font-weight:600;font-size:18px;flex:1}
+.why summary::after{content:"Gizle";font-size:13px;color:#9fc3d3;font-weight:700}
+.why:not([open]) summary::after{content:"Göster"}
+.why .in{padding:16px 18px 18px}
+.why .in p{font-size:13px}
+.why .area-chip{display:inline-block;font-family:"Fredoka",sans-serif;font-weight:600;font-size:14px;padding:4px 12px;border-radius:999px;background:#ffd86b;color:#3a2a00;margin-bottom:10px}
+.why .steps3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:2px 0 14px}
+.why .steps3 div{background:light-dark(#eef6f9,#16262d);border-radius:12px;padding:8px 8px 9px;font-size:12.5px;line-height:1.3;color:var(--mute);text-align:center}
+.why .steps3 b{display:block;font-family:"Fredoka",sans-serif;font-size:18px;color:var(--main);line-height:1.1;margin-bottom:2px}
+.why .k{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:4px 0 8px}
+.cand{display:grid;gap:6px;margin-bottom:14px}
+.cand div{display:grid;grid-template-columns:22px 1fr 84px;gap:8px;align-items:center;font-size:14px;color:var(--mute);padding:6px 8px;border-radius:12px}
+.cand .r{font-family:"Fredoka",sans-serif;font-weight:600;text-align:center;color:var(--mute)}
+.cand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cand i{display:block;height:10px;background:light-dark(#e3ecf0,#203239);border-radius:5px;overflow:hidden}
+.cand i em{display:block;height:10px;background:#7fa9bb;border-radius:5px;transition:width .6s cubic-bezier(.3,1.2,.5,1)}
+.cand div.on{background:light-dark(#fff1e4,#2b1d12);color:var(--ink);font-weight:700}
+.cand div.on .r{color:#d9691c}
+.cand div.on i em{background:#f28c38}
+.clar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.clar div{border-radius:14px;padding:10px 8px;text-align:center;background:light-dark(#eef6f9,#16262d)}
+.clar span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.clar i{display:block;height:8px;background:light-dark(#dbe8ed,#203239);border-radius:4px;overflow:hidden}
+.clar i em{display:block;height:8px;background:linear-gradient(90deg,#0b6e8f,#3fa7c9);border-radius:4px;transition:width .6s ease}
+.clar b{display:block;font-family:"Fredoka",sans-serif;font-weight:600;font-size:15px;color:var(--main);margin-top:5px}
+.clar div.done{background:light-dark(#fff6d6,#2c2610)}
+.clar div.done b{color:#b8860b}
+.radar{display:block;width:100%;height:auto;border-radius:16px;margin:0 0 8px}
+.radar .cl{transition:d .8s cubic-bezier(.3,1,.4,1)}
+.radar .bal{animation:balrise .9s cubic-bezier(.25,1.3,.5,1) both}
+.radar .bal.pick{animation:balrise .9s cubic-bezier(.25,1.3,.5,1) both,balbob 2.6s ease-in-out .9s infinite alternate}
+@keyframes balrise{from{transform:translateY(70px);opacity:0}}
+@keyframes balbob{to{transform:translateY(-4px)}}
+.radar .unc{transition:all .8s ease}
+.rleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:0 0 12px}
+.rleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+@media (prefers-reduced-motion: reduce){.radar .bal,.radar .bal.pick{animation:none}.radar .cl{transition:none}}
+.why .note{font-size:13px;color:var(--mute);margin:12px 0 0;line-height:1.45}
+@media (min-width:1100px){
+ body[data-screen=s-q] main .wrap,body[data-screen=s-q] .top .wrap{max-width:1180px}
+ .qgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+ .qgrid .why{margin-top:0;position:sticky;top:20px}
+}
+@media (prefers-reduced-motion: reduce){.cand i em,.clar i em{transition:none}}
+</style>
+<section class="screen" id="s-q" hidden>
+ <div class="qgrid"><div class="qmain">
+  <div class="scene" id="sc-q"></div>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptext"></span></div>
+  <div class="when">Son 1 haftada…</div>
+  <p class="qtext" id="qtext" aria-live="polite"></p>
+  <div class="answers" role="radiogroup" aria-labelledby="qtext" id="answers"></div>
+  <div class="qnav"><button class="link" type="button" id="back">← Önceki soru</button><span class="hint">Klavyeden 1–4 tuşlarıyla da seçebilirsiniz</span></div>
+  </div>
+  <details class="why" id="why" open><summary><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M11.5 25 L12.3 14 h1.4 L14.5 25Z" fill="#b07a52"/><circle cx="13" cy="10" r="7" fill="#5cc25c"/><circle cx="8" cy="13" r="4.5" fill="#4aa94a"/><circle cx="18" cy="13" r="4.5" fill="#4aa94a"/><circle cx="16" cy="7" r="2" fill="#ffb3c7"/></svg><b>Bu soru neden seçildi?</b></summary><div class="in" id="why-in" aria-live="polite"></div></details>
+ </div>
+</section>
+
+<style>
+.alert{background:var(--red);color:#fff;padding:18px 20px;margin-bottom:26px}
+.alert h2{font-size:21px;margin-bottom:6px}
+.alert p{margin:0 0 6px}
+.alert.soft{background:var(--tint);color:var(--ink);border-left:6px solid var(--red)}
+.alert a{color:inherit;font-weight:800}
+.calm{margin:14px 0 0;font-size:15px;color:var(--mute)}
+.calm:empty{display:none}
+.res-h{font-size:clamp(28px,5.4vw,40px);margin-bottom:12px}
+.area{border-top:1px solid var(--line);padding:18px 0}
+.area .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.area h3{font-size:21px}
+.area .lvl{font-weight:800;font-size:18px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 6px}
+.scale i{height:12px;background:var(--tint)}
+.scale i.on{height:12px}
+.scale-l{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;font-size:12.5px;color:var(--mute)}
+.scale-l span{text-align:center}
+.area p{margin:10px 0 0;color:var(--mute);font-size:16px}
+.next{background:var(--tint);padding:20px 22px;margin:24px 0}
+.next h2{font-size:22px;margin-bottom:10px}
+.next ol{margin:0;padding-left:22px}.next li{margin-bottom:8px}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p,details li{font-size:16px;color:var(--mute)}
+details ul{padding-left:20px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+</style>
+<style>
+.scalewrap{position:relative;margin:16px 0 6px}
+.scalewrap .scale{margin:0}
+.band{position:absolute;top:-6px;height:24px;border:2px solid var(--ink);box-sizing:border-box;pointer-events:none}
+.band-l{font-size:14px;color:var(--mute);margin-top:4px}
+.care{margin:28px 0 8px}
+.care>h2{font-size:24px;margin-bottom:6px}
+.tool{border:2px solid var(--line);padding:18px 20px;margin:14px 0}
+.tool h3{font-size:20px;margin-bottom:4px}
+.tool .for{font-size:13px;font-weight:700;color:var(--main);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.tool p,.tool li{font-size:16px}
+.tool ul{padding-left:20px;margin:8px 0 0}
+.breath{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:12px}
+.orb{width:120px;height:120px;border-radius:50%;background:var(--tint);border:3px solid var(--main);display:grid;place-items:center;transform:scale(.6);transition:transform 5s ease-in-out}
+.orb.in{transform:scale(1)}
+.orb span{font-weight:800;color:var(--main);font-size:15px;transform:none}
+.breath .ctl{display:flex;flex-direction:column;gap:8px}
+.breath .cnt{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.plan{display:grid;gap:8px;margin-top:12px}
+.plan input{font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.plan input:focus{outline:none;border-color:var(--main)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;font-size:14.5px;cursor:pointer;min-height:40px}
+.chip:hover{border-color:var(--main)}
+.rv h4{font-size:16px;margin:14px 0 6px;color:var(--ink)}
+.rv table{width:100%;border-collapse:collapse;font-size:15px}
+.rv td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mute)}
+.rv td:last-child{text-align:right;white-space:nowrap;padding-left:14px;color:var(--ink);font-weight:600}
+#psum{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .sos,header.top,footer,#s-res>*:not(#psum),.screen:not(#s-res){display:none!important}
+  #s-res{display:block!important}
+  #psum{display:block!important;font-size:11pt;color:#000}
+  #psum h1{font-size:18pt;margin:0 0 4pt}
+  #psum h2{font-size:12.5pt;margin:14pt 0 4pt}
+  #psum table{width:100%;border-collapse:collapse}
+  #psum td,#psum th{border-bottom:1px solid #999;padding:3pt 4pt;text-align:left;vertical-align:top}
+  #psum .note{font-size:9.5pt;color:#333;margin-top:12pt}
+}
+</style>
+<section class="screen" id="s-res" hidden>
+ <div class="rgrid"><div class="rcol">
+  <div id="alert"></div>
+  <div class="scene" id="sc-res"></div>
+  <h1 class="res-h" id="res-h"></h1>
+  <p class="lede" id="res-p"></p>
+  <p class="fine" id="nq"></p>
+  <div id="areas"></div>
+  <p class="band-l" id="band-note">Çerçeve, puanınızın 10 olasılıktan 8'inde bulunduğu aralığı gösterir. Az soruyla tahmin yapıldığı için tek bir kesin değer yerine bir aralık vardır.</p>
+  </div><div class="rcol">
+  <div class="care" id="care"></div>
+  </div><div class="rcol">
+  <div class="next">
+    <h2>Ne yapabilirsiniz?</h2>
+    <ol id="steps"></ol>
+    <p class="calm" id="calm"></p>
+  </div>
+  <details class="rv">
+    <summary>Yanıtlarınızı gözden geçirin</summary>
+    <div id="review"></div>
+  </details>
+  <details>
+    <summary>Bu sonuç ne anlama gelir, ne anlama gelmez?</summary>
+    <ul>
+      <li>Sonuç, son bir haftadaki belirtilerin <b>yoğunluğunu</b> gösterir. Bir hastalık adı ya da tanı değildir.</li>
+      <li>Düzeyler (normal, hafif, orta, ileri, çok ileri) ölçeği geliştirenlerin araştırma eşikleridir. Kesin değerlendirmeyi bir uzman, sizinle konuşarak yapar.</li>
+      <li>Bu test, 42 soruluk ölçeğin sonucunu daha az soruyla tahmin eder. Orta ve üzeri belirtisi olan her 100 kişiden yaklaşık 5'ini kaçırabilir; belirtisi orta düzeyin altında olan bazı kişileri de yüksek gösterebilir.</li>
+      <li>Zor bir hafta, uykusuzluk, hastalık ya da sınav dönemi gibi geçici durumlar da puanı yükseltebilir.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Bu araç nasıl hazırlandı?</summary>
+    <p id="about"></p>
+  </details>
+  <div class="actions"><button class="btn" type="button" id="print">Doktorum için özet (yazdır / PDF)</button><button class="btn ghost" type="button" id="again">Baştan başla</button></div>
+ </div></div>
+  <div id="psum"></div>
+</section>
+
+</div></main>
+
+<style>
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .wrap{padding-block:18px}
+</style>
+<style id="game">
+/* ---- Oyun tarzı katman ---- */
+body{font-family:"Nunito",system-ui,sans-serif;background:light-dark(linear-gradient(180deg,#dff1f8 0,#eef8fb 320px,#f7fbfc 100%),linear-gradient(180deg,#0b1d27 0,#0f1a1f 100%));background-attachment:fixed}
+h1,h2,h3,.btn,.ans,.brand,.hud,.pick b,.facts b{font-family:"Fredoka","Nunito",system-ui,sans-serif;letter-spacing:0}
+.top{background:light-dark(#0d2433,#0a1820);color:#fff;box-shadow:0 4px 0 #0a1a24}
+.top .brand{font-size:19px;font-weight:700}
+.hud{display:flex;gap:8px}
+.hud i{font-style:normal;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:#1d3a4a;color:#9fc3d3;border:2px solid #2b5266;transition:background .4s,color .4s,transform .3s}
+.hud i.on{background:#ffd86b;color:#3a2a00;border-color:#ffe9a8;transform:scale(1.06)}
+main .wrap>section.screen{background:var(--bg);border-radius:28px;padding:28px 28px 32px;box-shadow:0 14px 40px light-dark(#0d243322,#00000066)}
+@media(max-width:560px){main .wrap>section.screen{padding:20px 16px 24px;border-radius:22px}}
+.scene{border-radius:22px!important;box-shadow:0 6px 0 #081720}
+.facts div{border-radius:18px;background:light-dark(#eaf5f9,#16262d)}
+.btn{border-radius:16px;box-shadow:0 6px 0 light-dark(#073247,#2c6f8c);transition:transform .08s,box-shadow .08s;font-weight:600;font-size:20px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 light-dark(#073247,#2c6f8c)}
+.btn.ghost{box-shadow:0 5px 0 var(--line);border-radius:16px;background:var(--bg)}
+.ans{border-radius:18px!important;border:3px solid var(--line)!important;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s,border-color .2s,background .2s!important;font-weight:600}
+.ans:hover{border-color:#7fa9bb!important;transform:translateY(-2px);box-shadow:0 7px 0 var(--line)}
+.ans:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.ans .n{border-radius:12px!important;font-family:"Fredoka",sans-serif}
+.ans[aria-checked=true]{border-color:#f28c38!important;background:light-dark(#fff4ea,#2b1d12)!important;box-shadow:0 5px 0 #d9691c;animation:boing .35s ease}
+@keyframes boing{40%{transform:scale(1.03)}}
+.prog .bar{height:16px!important;border-radius:999px;background:light-dark(#dbe8ed,#1d3038)!important;overflow:hidden}
+.prog .bar i{border-radius:999px;background:linear-gradient(90deg,#0b6e8f,#3fa7c9)!important;transition:width .5s cubic-bezier(.3,1.3,.5,1)!important}
+.prog span{font-family:"Fredoka",sans-serif;font-weight:600}
+.area,.tool,.alert,.why,details{border-radius:20px!important}
+.tool{border-width:3px!important;box-shadow:0 5px 0 var(--line)}
+.why{border-width:3px!important}
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);opacity:0;background:#ffd86b;color:#3a2a00;font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;padding:12px 22px;border-radius:999px;box-shadow:0 5px 0 #d9a92e;z-index:20;pointer-events:none;transition:opacity .3s,transform .3s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast{white-space:nowrap}
+@media(max-width:480px){.hud{gap:5px}.hud i{font-size:11.5px;padding:4px 8px;border-width:1.5px}.top .brand{font-size:16px}}
+footer{background:transparent!important}
+/* ---- Masaüstünde kaydırmasız tek ekran düzeni ---- */
+.igrid,.rgrid{display:block}
+@media (min-width:1000px) and (min-height:600px){
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;overflow:hidden}
+ .top{flex:none}
+ main{flex:1;min-height:0;padding:14px 0 8px!important}
+ main .wrap,.top .wrap,footer .wrap{max-width:1280px!important}
+ main .wrap{height:100%}
+ main .wrap>section.screen{height:100%;overflow:hidden;padding:20px 26px!important}
+ footer{flex:none;border-top:0}
+ footer .wrap{padding-block:4px 8px;font-size:12px;line-height:1.4}
+ /* giriş */
+ .igrid{display:grid;grid-template-columns:1.05fr 1fr;gap:36px;height:100%;align-items:center}
+ .igrid .scene{margin:0!important}
+ #sc-intro svg{height:auto;max-height:54vh}
+ .icol-b{overflow-y:auto;max-height:100%;padding-right:4px}
+ .icol-b .facts{grid-template-columns:1fr 1fr 1fr;margin:14px 0}
+ .icol-b p{margin-bottom:10px}
+ /* soru */
+ .qgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;height:100%;align-items:stretch}
+ .qmain{display:flex;flex-direction:column;min-height:0;height:100%}
+ #sc-q svg{height:clamp(110px,23vh,210px)!important}
+ #sc-q .cap{min-height:0;padding:8px 14px;font-size:14.5px}
+ .qmain .scene{margin-bottom:12px!important}
+ .prog{margin-bottom:10px}
+ .qtext{font-size:clamp(22px,3.6vh,32px)!important;margin-bottom:12px!important;min-height:0!important}
+ .answers{gap:clamp(6px,1.1vh,10px)!important}
+ .ans{min-height:clamp(46px,6.6vh,62px)!important;padding-block:6px!important}
+ .qnav{margin-top:auto;padding-top:10px}
+ .qgrid .why{margin:0;position:static;max-height:100%;overflow-y:auto}
+ /* sonuç */
+ .rgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:24px;height:100%}
+ .rcol{overflow-y:auto;min-height:0;padding-right:8px}
+ #sc-res svg{height:clamp(100px,16vh,160px)}
+ #sc-res .cap{min-height:0;padding:6px 12px;font-size:14px}
+ .rcol #alert .alert{padding:14px 16px;margin-bottom:12px}
+ .rcol .res-h{font-size:clamp(24px,3.6vh,34px)}
+ .rcol .care{margin-top:0}
+ .rcol .tool:first-of-type{margin-top:0}
+}
+
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer><div class="wrap">Bu araç tanı koymaz. Ruhsal bir endişeniz varsa bir hekime ya da ruh sağlığı uzmanına başvurun. Ölçeği geliştirenler, sonuçların otomatik yorum yerine bir uzmanla birlikte değerlendirilmesini önerir. Acil durumda 112.</div></footer>
+
+<script>
+const CATP = {"items": {"D": [3, 5, 10, 13, 16, 17, 21, 24, 26, 31, 34, 37, 38, 42], "A": [2, 4, 7, 9, 15, 19, 20, 23, 25, 28, 30, 36, 40, 41], "S": [1, 6, 8, 11, 12, 14, 18, 22, 27, 29, 32, 33, 35, 39]}, "a": {"D": [2.565855368215701, 2.2145848055690776, 3.037023123566034, 2.848550901149808, 2.5376200442983543, 2.897985293664882, 3.5689432501186777, 2.340212261904099, 2.4148592582094746, 2.2426772536802377, 3.0598473199151246, 2.711104580591219, 3.4640314345496543, 1.6060689875408096], "A": [1.0819043395507624, 1.9764567766734369, 2.169079564531053, 1.8727017096970504, 1.6494041866350984, 1.3637281006249293, 2.1256018076285734, 1.641349188341218, 1.6648283644375934, 2.359871563071282, 1.5816304027716401, 2.1219739009478755, 1.8993428421010448, 1.9251663343011054], "S": [2.3388740253575215, 1.959003826891141, 1.959912861304745, 2.555806484720584, 1.7968644059990435, 1.325152661217881, 1.4580583969000118, 2.0074735158115575, 2.21757955571773, 2.2516777899134786, 1.7592912491378758, 1.8355986550324106, 1.7085745838223672, 2.107996925366142]}, "b": {"D": [[-0.6623270479883017, 0.47127777880742394, 1.2422882148267949], [-1.0606423104359473, 0.10053699913967287, 0.9008839118022256], [-0.7155537128201332, 0.1384350814457887, 0.7657087786184287], [-1.2715208183729914, -0.21617407449339654, 0.4727469404185483], [-0.9150033096113086, 0.07880307129718564, 0.7793034633195564], [-0.9188573666263934, -0.09961491600843952, 0.49170603561845583], [-0.5211276573587245, 0.2370376073215712, 0.785370795075887], [-0.973482860757943, 0.21585016096717366, 1.0225780926639791], [-1.200128907470008, -0.09212444831723388, 0.6945406851433252], [-0.9155155895078483, 0.2937497309105046, 1.1187411444616944], [-0.9099348554057826, -0.06270539479986004, 0.5197765896156042], [-0.6483742869029526, 0.24541486838489163, 0.8549974271400849], [-0.5335665223557959, 0.188932586340671, 0.7039546159215182], [-1.5777371951124026, -0.10498125411504361, 0.8732023268834505]], "A": [[-0.6391750462725476, 0.7128799904358569, 1.674445218266954], [-0.16067104169249094, 0.8367354498071929, 1.6035894184119535], [-0.12706864346905217, 0.853627145613272, 1.572004874782193], [-1.3184564544821455, -0.11630102408062362, 0.7452920517097226], [-0.006952752183500157, 1.1244249142499783, 1.972892220394483], [-0.11669629571966056, 0.9944603515013076, 1.8007972160636163], [-0.666430305007858, 0.3079351644920629, 1.0497925352017154], [0.5152636356313062, 1.640130688404776, 2.4751587355549507], [-0.5628336656256504, 0.5475266209329752, 1.4337869861824277], [-0.56227896499603, 0.4626431957899048, 1.2161337975243662], [-0.9922069700729356, 0.2627490768288863, 1.2174551374787497], [-0.6212751034300923, 0.39699393580909426, 1.0968409950397353], [-1.1966811269289508, -0.11138609541307364, 0.7001311507332588], [-0.19600729748644297, 0.8572822105595939, 1.5821977496340387]], "S": [[-1.3044185935229737, -0.03968748689466026, 0.8073092793904579], [-1.212887273618553, 0.07709679038123059, 0.9586961948619132], [-1.0932990461162302, 0.17262725762934056, 1.0432530509275708], [-1.4055093882903302, -0.28643977264324105, 0.48684408324654116], [-0.9981139790416448, 0.2061084682343259, 1.1465579225388158], [-1.439108032889093, 0.026406784999169375, 0.990834095452953], [-1.2140863561818682, 0.1523290292262312, 1.142346700768988], [-0.9238510678929795, 0.35659128920397765, 1.2555197534036688], [-1.250080176119683, -0.015105856171252499, 0.8132269260689515], [-1.259162205807939, -0.08537184189225945, 0.7226954542310117], [-1.2132136504585704, 0.223631803606154, 1.2187967189497257], [-0.9994341889761336, 0.2290799383909351, 1.1861948332418533], [-1.0216678507377226, 0.4631112699460843, 1.4686440511955432], [-1.1055684871791867, 0.21203555815059993, 1.1200688260446643]]}, "p_thr": {"D": 0.47186635493410045, "A": 0.6278451135521507, "S": 0.42576546982402186}, "cut": {"D": 14, "A": 10, "S": 19}, "first": {"D": 21}, "se_stop": 0.25, "min_items": 2, "max_items": 10, "p_lo": 0.05, "p_hi": 0.95, "total_items": {"mean": 12.329684169734547, "p10": 6.0, "p50": 11.0, "p90": 20.0, "max": 29, "le15": 0.7222437512110056}};
+const INFO = {"about": "Sorular, Depresyon Anksiyete Stres Ölçeği'nin (DASS-42; Lovibond ve Lovibond, 1995) Uncu, Bayram ve Bilgel tarafından yapılan Türkçe uyarlamasından birebir alınmıştır. Test uyarlamalıdır: her alan için, o ana kadarki yanıtlarınıza göre en çok bilgi verecek soru seçilir (madde tepki kuramı, Kademeli Tepki Modeli). Soruların nasıl davrandığı, ölçeğin İngilizce sürümünü dolduran 34.411 kişinin açık verisiyle (openpsychometrics.org, 2017–2019) hesaplandı.<br><br>Hiç kullanılmamış 10.322 kişide test ortalama 12,3 soruda bitti (kişilerin yarısı 11 ya da daha az soruda). Orta ya da üzeri belirtisi olan her 100 kişiden 95'i doğru biçimde yakalandı; belirtisi orta düzeyin altında olan her 100 kişiden 10'u yanlışlıkla yüksek göründü. Bu, 15 soruluk sabit bir formdan (100 kişide 15) daha azdır. Kesin düzeyi (normal–çok ileri) 42 soruluk ölçekle 0,90 uyumla tahmin eder.<br><br><b>Bilmeniz gerekenler:</b> Bu test Türkiye'de, Türkçe yanıtlarla henüz denenmedi; soruların davranışı İngilizce yanıtlardan hesaplandı. Türkçe ölçeğin geçerlik çalışmasında (Bilgel ve Bayram, 2010) bazı soruların farklı davrandığı görüldü; örneğin 'Panik haline yakın olduğumu hissettim' sorusu kaygıdan çok stresle ilişkili çıktı. Verinin çoğu genç, çevrimiçi ve kendi isteğiyle katılan kişilerden oluşuyor. Bu nedenle sonuçlar yol gösterici kabul edilmeli, bir uzman değerlendirmesinin yerine konmamalıdır."};
+</script>
+<script>
+// Uyarlamalı test (CAT) — src/cat.py ile birebir aynı hesap (Kademeli Tepki Modeli, EAP, en yüksek bilgi).
+// Tarayıcıda index.html'e gömülür; Node'da test için require edilebilir.
+const DassCAT = (() => {
+  const G = 81, GRID = Array.from({length: G}, (_, i) => -4 + 8 * i / (G - 1));
+  const pdf = GRID.map(t => Math.exp(-t * t / 2) / Math.sqrt(2 * Math.PI));
+  const ps = pdf.reduce((a, b) => a + b, 0), LOGPRIOR = pdf.map(p => Math.log(p / ps));
+
+  // Standart normal birikimli dağılım (W. J. Cody erfc yaklaşımı, göreli hata < 1e-15 düzeyinde)
+  function erfc(x) {
+    const z = Math.abs(x);
+    let r;
+    if (z < 0.5) {
+      const t = x * x;
+      const p = [3.16112374387056560e00, 1.13864154151050156e02, 3.77485237685302021e02, 3.20937758913846947e03, 1.85777706184603153e-1];
+      const q = [2.36012909523441209e01, 2.44024637934444173e02, 1.28261652607737228e03, 2.84423683343917062e03];
+      let xn = p[4] * t, xd = t;
+      for (let i = 0; i < 3; i++) { xn = (xn + p[i]) * t; xd = (xd + q[i]) * t; }
+      return 1 - x * (xn + p[3]) / (xd + q[3]);
+    } else if (z < 4) {
+      const c = [5.64188496988670089e-1, 8.88314979438837594e00, 6.61191906371416295e01, 2.98635138197400131e02, 8.81952221241769090e02, 1.71204761263407058e03, 2.05107837782607147e03, 1.23033935479799725e03, 2.15311535474403846e-8];
+      const d = [1.57449261107098347e01, 1.17693950891312499e02, 5.37181101862009858e02, 1.62138957456669019e03, 3.29079923573345963e03, 4.36261909014324716e03, 3.43936767414372164e03, 1.23033935480374942e03];
+      let xn = c[8] * z, xd = z;
+      for (let i = 0; i < 7; i++) { xn = (xn + c[i]) * z; xd = (xd + d[i]) * z; }
+      r = (xn + c[7]) / (xd + d[7]);
+    } else {
+      const p = [3.05326634961232344e-1, 3.60344899949804439e-1, 1.25781726111229246e-1, 1.60837851487422766e-2, 6.58749161529837803e-4, 1.63153871373020978e-2];
+      const q = [2.56852019228982242e00, 1.87295284992346725e00, 5.27905102951428412e-1, 6.05183413124413191e-2, 2.33520497626869185e-3];
+      const t = 1 / (z * z);
+      let xn = p[5] * t, xd = t;
+      for (let i = 0; i < 4; i++) { xn = (xn + p[i]) * t; xd = (xd + q[i]) * t; }
+      r = t * (xn + p[4]) / (xd + q[4]);
+      r = (0.5641895835477563 - r) / z;
+    }
+    const zz = Math.trunc(z * 16) / 16, del = (z - zz) * (z + zz);
+    r = Math.exp(-zz * zz) * Math.exp(-del) * r;
+    return x < 0 ? 2 - r : r;
+  }
+  const Phi = x => 0.5 * erfc(-x / Math.SQRT2);
+
+  function prepare(a, b) {           // a[I], b[I][3] → P[I][G][4], E, V, info
+    const I = a.length, P = [], E = [], V = [], INF = [];
+    for (let i = 0; i < I; i++) {
+      const Pi = [], Ei = [], Vi = [], Ii = [];
+      for (let g = 0; g < G; g++) {
+        const st = b[i].map(bb => 1 / (1 + Math.exp(-a[i] * (GRID[g] - bb))));
+        const up = [1, ...st], lo = [...st, 0];
+        const p = up.map((u, k) => Math.min(1, Math.max(1e-12, u - lo[k])));
+        const w = st.map(s => s * (1 - s)), wu = [0, ...w], wl = [...w, 0];
+        let e = 0, e2 = 0, inf = 0;
+        for (let k = 0; k < 4; k++) { e += k * p[k]; e2 += k * k * p[k]; const dp = a[i] * (wu[k] - wl[k]); inf += dp * dp / p[k]; }
+        Pi.push(p); Ei.push(e); Vi.push(e2 - e * e); Ii.push(inf);
+      }
+      P.push(Pi); E.push(Ei); V.push(Vi); INF.push(Ii);
+    }
+    return {P, E, V, INF};
+  }
+
+  function makeSub(par, cfg, s) {
+    const items = par.items[s], pre = prepare(par.a[s], par.b[s]);
+    const firstIdx = par.first && par.first[s] != null ? items.indexOf(par.first[s]) : -1;
+    return {s, items, pre, cut: par.cut[s], pthr: par.p_thr[s], firstIdx, cfg};
+  }
+
+  // Bir alt ölçeğin durumu: yanıtlar listesinden baştan hesaplanır (geri dönmeyi basitleştirir)
+  function state(sub, answers) {      // answers: [{i: madde sırası, v: 0-3}]
+    const ll = new Array(G).fill(0), used = new Array(sub.items.length).fill(false);
+    let known = 0;
+    for (const {i, v} of answers) { for (let g = 0; g < G; g++) ll[g] += Math.log(sub.pre.P[i][g][v]); used[i] = true; known += v; }
+    let mx = -Infinity; const lp = ll.map((l, g) => { const x = l + LOGPRIOR[g]; if (x > mx) mx = x; return x; });
+    let w = lp.map(x => Math.exp(x - mx)); const ws = w.reduce((a, b) => a + b, 0); w = w.map(x => x / ws);
+    let eap = 0, e2 = 0; for (let g = 0; g < G; g++) { eap += w[g] * GRID[g]; e2 += w[g] * GRID[g] * GRID[g]; }
+    const sdth = Math.sqrt(Math.max(0, e2 - eap * eap));
+    let m1 = 0, m2 = 0;
+    for (let g = 0; g < G; g++) {
+      let mg = 0, vg = 0;
+      for (let i = 0; i < used.length; i++) if (!used[i]) { mg += sub.pre.E[i][g]; vg += sub.pre.V[i][g]; }
+      m1 += w[g] * mg; m2 += w[g] * (vg + mg * mg);
+    }
+    const mean = known + m1, sd = Math.sqrt(Math.max(m2 - m1 * m1, 1e-9));
+    const pmod = sd < 1e-4 ? (mean >= sub.cut ? 1 : 0) : 1 - Phi((sub.cut - 0.5 - mean) / sd);
+    const n = answers.length, c = sub.cfg;
+    const done = n >= c.max_items || (n >= c.min_items && (sdth < c.se_stop || pmod < c.p_lo || pmod > c.p_hi));
+    let next = -1;
+    if (!done) {
+      if (n === 0 && sub.firstIdx >= 0) next = sub.firstIdx;
+      else {
+        let gi = 0, best = Infinity; for (let g = 0; g < G; g++) { const dd = Math.abs(GRID[g] - eap); if (dd < best) { best = dd; gi = g; } }
+        let bi = -Infinity; for (let i = 0; i < used.length; i++) if (!used[i] && sub.pre.INF[i][gi] > bi) { bi = sub.pre.INF[i][gi]; next = i; }
+      }
+    }
+    // Açıklama paneli için: her kullanılmamış maddenin şu anki tahmindeki bilgi değeri
+    let gi2 = 0, b2 = Infinity; for (let g = 0; g < G; g++) { const dd = Math.abs(GRID[g] - eap); if (dd < b2) { b2 = dd; gi2 = g; } }
+    const info = used.map((u, i) => u ? null : sub.pre.INF[i][gi2]);
+    return {mean, sd, pmod, n, done, next, high: pmod >= sub.pthr - 1e-9, sdth, info, forced: n === 0 && sub.firstIdx >= 0, w, eap};
+  }
+
+  function create(par) {
+    const cfg = {min_items: par.min_items, max_items: par.max_items, se_stop: par.se_stop, p_lo: par.p_lo, p_hi: par.p_hi};
+    const subs = {}; for (const s of ["D", "A", "S"]) subs[s] = makeSub(par, cfg, s);
+    return {subs, state, GRID};
+  }
+  return {create, Phi};
+})();
+if (typeof module !== "undefined") module.exports = DassCAT;
+
+// Ağaç sahnesi: her yanıt ağaca bir yaprak ve gövdeye bir halka ekler.
+// Üç ana dal: Depresyon (sol), Kaygı (orta), Stres (sağ). Netleşen alanın dalı çiçek açar.
+// Ağacın boyu yalnızca yanıt sayısını gösterir; puan ya da "yaş" anlamı yoktur.
+const DassTree = (() => {
+  const ANG = {D: -148, A: -90, S: -32}, NAME = {D: "Depresyon", A: "Kaygı", S: "Stres"}, ORD = ["D", "A", "S"];
+  const r01 = k => { const x = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+  const f1 = x => x.toFixed(1);
+  // o: {w,h,n,full,counts,cap,maxLeaves,leafR,active,done,leafColor,newFrom,labels,dark,bare,id}
+  function svg(o) {
+    const W = o.w || 360, H = o.h || 170, gy = H - 16, cx = W / 2, S = o.scale || H / 170, id = o.id || "t";
+    const grow = Math.min(1, (o.n || 0) / (o.full || 30));
+    const th = (22 + grow * 44) * S, tw = (4 + grow * 7) * S, ty = gy - th;
+    const sky = o.dark ? ["#16405a", "#0b1f2c"] : ["#bfe4f4", "#eef8fc"];
+    let out = o.bare ? "" : `<defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#${id}-sky)"/>
+      ${o.dark ? "" : `<circle cx="${W - 40 * S}" cy="${30 * S}" r="${14 * S}" fill="#ffe08a"/>`}
+      <ellipse cx="${cx}" cy="${gy + 30 * S}" rx="${W * 0.62}" ry="${38 * S}" fill="${o.dark ? "#2f6b3f" : "#9bd27a"}"/>
+      <ellipse cx="${cx}" cy="${gy + 2 * S}" rx="${tw * 3 + 14 * S}" ry="${5 * S}" fill="${o.dark ? "#24542f" : "#7dbb5c"}"/>`;
+    let tree = `<path d="M${f1(cx - tw)} ${gy} Q${f1(cx - tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx - tw * 0.42)} ${f1(ty)} L${f1(cx + tw * 0.42)} ${f1(ty)} Q${f1(cx + tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx + tw)} ${gy}Z" fill="#8a5a3b"/>`;
+    let leaves = "", flowers = "", labels = "";
+    ORD.forEach((s, si) => {
+      const c = (o.counts && o.counts[s]) || 0, g = Math.min(1, c / (o.cap || 14));
+      const L = (12 + g * 52) * S, a = ANG[s] * Math.PI / 180;
+      const bx = cx + Math.cos(a) * L, by = ty + Math.sin(a) * L * 0.85;
+      const mx = cx + Math.cos(a) * L * 0.5 + (s === "A" ? 0 : 0), my = ty + Math.sin(a) * L * 0.42 - 6 * S;
+      const bw = (2.5 + g * 3.5) * S;
+      if (o.active === s) tree += `<path class="tr-glow" d="M${f1(cx)} ${f1(ty + 2)} Q${f1(mx)} ${f1(my)} ${f1(bx)} ${f1(by)}" stroke="#ffd86b" stroke-width="${f1(bw + 7 * S)}" fill="none" stroke-linecap="round"/>`;
+      tree += `<path d="M${f1(cx)} ${f1(ty + 2)} Q${f1(mx)} ${f1(my)} ${f1(bx)} ${f1(by)}" stroke="#7a4e33" stroke-width="${f1(bw)}" fill="none" stroke-linecap="round"/>`;
+      const m = Math.min(c, o.maxLeaves || 14), lr = (o.leafR || 6) * S * (m > 60 ? 0.62 : m > 25 ? 0.8 : 1);
+      const spread = (7 + g * 16) * S * (o.spreadK || 1), col = (o.leafColor && o.leafColor[s]) || "#5cb85c", nf = o.newFrom ? o.newFrom[s] : m;
+      for (let i = 0; i < m; i++) {
+        const t = 0.3 + 0.7 * Math.sqrt(r01(i * 7.1 + si * 31));
+        const px = (1 - t) * (1 - t) * cx + 2 * (1 - t) * t * mx + t * t * bx, py = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * my + t * t * by;
+        const ox = (r01(i * 3.3 + si * 11) - 0.5) * 2 * spread, oy = (r01(i * 5.7 + si * 17) - 0.6) * 2 * spread * 0.8;
+        const rot = Math.round(r01(i * 9.1 + si) * 180), pop = i >= nf;
+        leaves += `<g transform="translate(${f1(px + ox)} ${f1(py + oy)}) rotate(${rot})"><ellipse class="${pop ? "tr-pop" : ""}" style="${pop ? `animation-delay:${((i - nf) * 0.05).toFixed(2)}s` : ""}" rx="${f1(lr)}" ry="${f1(lr * 0.55)}" fill="${col}" stroke="#2f6b2f" stroke-opacity=".35" stroke-width="${f1(0.8 * S)}"/></g>`;
+      }
+      if (o.done && o.done[s]) for (let k = 0; k < 6; k++) {
+        const fx = bx + (r01(k * 4.1 + si * 5) - 0.5) * 2 * spread, fy = by + (r01(k * 6.3 + si * 7) - 0.5) * 1.6 * spread, fr = 3.4 * S;
+        flowers += `<g transform="translate(${f1(fx)} ${f1(fy)})"><g class="tr-pop" style="animation-delay:${(0.1 + k * 0.07).toFixed(2)}s">${[0, 72, 144, 216, 288].map(d => `<circle cx="${f1(Math.cos(d * Math.PI / 180) * fr)}" cy="${f1(Math.sin(d * Math.PI / 180) * fr)}" r="${f1(fr * 0.75)}" fill="#ffb3c7"/>`).join("")}<circle r="${f1(fr * 0.6)}" fill="#ffd86b"/></g></g>`;
+      }
+      if (o.labels) {
+        const txt = (o.labelText && o.labelText[s]) || NAME[s], lx = bx + (s === "D" ? -10 : s === "S" ? 10 : 0) * S, ly = by - spread - 8 * S;
+        labels += `<text x="${f1(lx)}" y="${f1(ly)}" text-anchor="${s === "D" ? "end" : s === "S" ? "start" : "middle"}" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="${f1(o.labelSize || 13 * S)}" fill="${o.dark ? "#f3f7f9" : "#1d3a48"}" paint-order="stroke" stroke="${o.dark ? "#0b1f2c" : "#ffffff"}" stroke-width="${f1((o.labelSize || 13 * S) / 4.3)}">${txt}</text>`;
+      }
+    });
+    out += `<g class="tr-sway" style="transform-origin:${f1(cx)}px ${gy}px">${tree}${leaves}${flowers}</g>${labels}`;
+    return out;
+  }
+  const wrap = (o, attrs = "") => `<svg viewBox="0 0 ${o.w || 360} ${o.h || 170}" ${attrs}>${svg(o)}</svg>`;
+  const CSS = `.tr-pop{transform-box:fill-box;transform-origin:center;animation:trpop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes trpop{from{transform:scale(0)}}
+.tr-glow{opacity:.85;animation:trglow 1.4s ease-in-out infinite alternate}
+@keyframes trglow{to{opacity:.35}}
+.tr-sway{animation:trsway 6s ease-in-out infinite alternate}
+@keyframes trsway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media (prefers-reduced-motion: reduce){.tr-pop,.tr-glow,.tr-sway{animation:none}}`;
+  return {svg, wrap, CSS, NAME};
+})();
+if (typeof module !== "undefined") module.exports = DassTree;
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Uncu, Bayram ve Bilgel Türkçe DASS-42 metinleri (madde numaraları İngilizce DASS ile aynı)
+const ITEMS={"1": "Oldukça önemsiz şeyler için üzüldüğümü farkettim", "2": "Ağzımda kuruluk olduğunu farkettim", "3": "Hiç olumlu duygu yaşayamadığımı farkettim", "4": "Soluk almada zorluk çektim (örneğin fizik egzersiz yapmadığım halde aşırı hızlı nefes alma, nefessiz kalma gibi)", "5": "Hiçbir şey yapamaz oldum", "6": "Olaylara aşırı tepki vermeye meyilliyim", "7": "Bir sarsaklık duygusu vardı (sanki bacaklarım beni taşıyamayacakmış gibi)", "8": "Kendimi gevşetip salıvermek zor geldi", "9": "Kendimi, beni çok tedirgin ettiği için sona erdiğinde çok rahatladığım durumların içinde buldum", "10": "Hiçbir beklentimin olmadığı hissine kapıldım", "11": "Keyfimin pek kolay kaçırılabildiği hissine kapıldım", "12": "Sinirsel enerjimi çok fazla kullandığımı hissettim", "13": "Kendimi üzgün ve depressif hissettim", "14": "Herhangi bir şekilde geciktirildiğimde (asansörde, trafik ışıklarında, bekletildiğimde) sabırsızlandığımı hissettim", "15": "Baygınlık hissine kapıldım", "16": "Neredeyse herşeye karşı olan ilgimi kaybettiğimi hissettim", "17": "Birey olarak değersiz olduğumu hissettim", "18": "Alıngan olduğumu hissettim", "19": "Fizik egzersiz veya aşırı sıcak hava olmasa bile belirgin biçimde terlediğimi gözledim (örneğin ellerim terliyordu)", "20": "Geçerli bir neden olmadığı halde korktuğumu hissettim", "21": "Hayatın değersiz olduğunu hissettim", "22": "Gevşeyip rahatlamakta zorluk çektim", "23": "Yutma güçlüğü çektim", "24": "Yaptığım işlerden zevk almadığımı farkettim", "25": "Fizik egzersiz söz konusu olmadığı halde kalbimin hareketlerini hissettim (kalp atışlarımın hızlandığını veya düzensizleştiğini hissettim)", "26": "Kendimi perişan ve hüzünlü hissettim", "27": "Kolay sinirlendirilebildiğimi farkettim", "28": "Panik haline yakın olduğumu hissettim", "29": "Bir şey canımı sıktığında kolay sakinleşemediğimi farkettim", "30": "Önemsiz fakat alışkın olmadığım bir işin altından kalkamayacağım korkusuna kapıldım", "31": "Hiçbir şey bende heyecan uyandırmıyordu", "32": "Birşey yaparken ikide bir rahatsız edilmeyi hoş göremediğimi farkettim", "33": "Sinirlerimin gergin olduğunu hissettim", "34": "Oldukça değersiz olduğumu hissettim", "35": "Beni yaptığım işten alıkoyan şeylere dayanamıyordum", "36": "Dehşete düştüğümü hissettim", "37": "Gelecekte ümit veren birşey göremedim", "38": "Hayatın anlamsız olduğu hissine kapıldım", "39": "Kışkırtılmakta olduğumu hissettim", "40": "Panikleyip kendimi aptal durumuna düşüreceğim durumlar nedeniyle endişelendim", "41": "Vücudumda (örneğin ellerimde) titremeler oldu", "42": "Bir iş yapmak için gerekli olan ilk adımı atmada zorlandım"};
+const OPTS=["Hiçbir zaman","Bazen ve arasıra","Oldukça sık","Her zaman"];
+const AREA={D:"Depresyon",A:"Kaygı (anksiyete)",S:"Stres"};
+const AREA_DESC={D:"İsteksizlik, umutsuzluk, keyif alamama",A:"Bedensel gerginlik, panik, korku",S:"Gerilim, sabırsızlık, çabuk sinirlenme"};
+const CUTS={D:[10,14,21,28],A:[8,10,15,20],S:[15,19,26,34]};
+const LV=["Normal","Hafif","Orta","İleri","Çok ileri"];
+const CAT=DassCAT.create(CATP),ORDER=["D","A","S"];
+let hist=[],pos=0;   // hist: [{s, i (alt ölçek içi sıra), it (madde no), v}]
+
+function show(id){document.body.dataset.screen=id;for(const s of["s-intro","s-q","s-res"])$(s).hidden=s!==id;window.scrollTo(0,0)}
+function states(h){const o={};for(const s of ORDER)o[s]=CAT.state(CAT.subs[s],h.filter(x=>x.s===s).map(x=>({i:x.i,v:x.v})));return o}
+function nextQ(h){const st=states(h);const last=h.length?ORDER.indexOf(h[h.length-1].s):-1;
+  for(let k=1;k<=3;k++){const s=ORDER[(last+k)%3];if(!st[s].done){const i=st[s].next;return{s,i,it:CAT.subs[s].items[i]}}}return null}
+function remaining(h){const st=states(h);let r=0;for(const s of ORDER)if(!st[s].done)r+=Math.max(1,CATP.min_items-st[s].n);return r}
+
+
+const ED=s=>[0,...CUTS[s],43];
+function bandPos(s,x){const e=ED(s);for(let k=0;k<5;k++)if(x<e[k+1])return (k+(x-e[k])/(e[k+1]-e[k]))/5*100;return 100}
+const TIDE=`<svg viewBox="0 0 200 120"><circle cx="160" cy="26" r="10" fill="#f6efd2"/>
+ <g class="water"><path d="M0 70 q25 -10 50 0 t50 0 t50 0 t50 0 V140 H0Z" fill="#1d5878"/></g>
+ <g class="boat"><path d="M62 66 h76 l-12 18 h-52z" fill="#e85d4a" stroke="#7a2a20" stroke-width="2"/><line x1="100" y1="66" x2="100" y2="24" stroke="#f4f1ea" stroke-width="3"/><path d="M103 28 L130 60 H103Z" fill="#f4f1ea"/>
+ <circle cx="84" cy="58" r="6" fill="#ffd86b" stroke="#2b3a41" stroke-width="1.5"/></g>
+ <path d="M0 96 q25 -8 50 0 t50 0 t50 0 t50 0 V120 H0Z" fill="#16405a"/></svg>`;
+const TOOLS={
+ A:{title:"Yavaş nefes",for:"Kaygı için",html:`<p>Nefesi yavaşlatmak bedendeki gerginliği azaltmaya yardımcı olabilir. Tekne dalgayla yükselirken burnunuzdan nefes alın, alçalırken yavaşça verin. Dakikada 6 nefes; 2 dakika yeterli.</p>
+  <div class="breath"><div><div class="tide" id="orb" aria-hidden="true">${TIDE}</div><div class="cnt" style="text-align:center;font-weight:800;color:var(--main);margin-top:6px" id="orb-t">Hazır</div></div>
+  <div class="ctl"><button class="btn" type="button" id="b-start">Başlat</button><span class="cnt" id="b-cnt" aria-live="polite">2:00</span></div></div>`},
+ D:{title:"Bu hafta için 3 küçük adım",for:"Depresyon için",html:`<p>İsteksizlik dönemlerinde küçük, somut etkinlikler planlamak ruh hâline iyi gelebilir. Keyif aldığınız ya da \"bir işi bitirdim\" dedirten, 10–20 dakikalık şeyler seçin. Yazdıklarınız yalnızca bu sayfada kalır; isterseniz özete eklenir.</p>
+  <svg class="stones" id="stones" viewBox="0 0 340 70" aria-hidden="true"><path d="M20 52 Q 110 20 170 44 T 320 30" stroke="#9fb7c2" stroke-width="3" stroke-dasharray="2 8" fill="none" stroke-linecap="round"/><circle cx="70" cy="40" r="15" fill="#e3ebef"/><circle cx="170" cy="44" r="15" fill="#e3ebef"/><circle cx="270" cy="34" r="15" fill="#e3ebef"/><text x="70" y="45" text-anchor="middle" font-size="14" font-weight="800" fill="#0b4f6c">1</text><text x="170" y="49" text-anchor="middle" font-size="14" font-weight="800" fill="#0b4f6c">2</text><text x="270" y="39" text-anchor="middle" font-size="14" font-weight="800" fill="#0b4f6c">3</text><g id="walker" style="transition:transform .6s ease"><circle cx="20" cy="18" r="10" fill="#ffd86b" stroke="#0b4f6c" stroke-width="2"/><circle cx="16.5" cy="16" r="1.5" fill="#0b4f6c"/><circle cx="23.5" cy="16" r="1.5" fill="#0b4f6c"/><path d="M15.5 21 q4.5 4 9 0" stroke="#0b4f6c" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></svg>
+  <div class="plan"><input id="p1" maxlength="80" placeholder="1. adım" aria-label="1. adım"><input id="p2" maxlength="80" placeholder="2. adım" aria-label="2. adım"><input id="p3" maxlength="80" placeholder="3. adım" aria-label="3. adım"></div>
+  <div class="chips" id="chips">${["10 dakika yürüyüş","Bir arkadaşı aramak","Sevdiğim bir müzik dinlemek","Odamın bir köşesini toplamak","Güneşte 15 dakika","Basit bir yemek yapmak"].map(c=>`<button class="chip" type="button">${c}</button>`).join("")}</div>`},
+ S:{title:"Uyku ve gevşeme",for:"Stres için",html:`<ul>
+  <li>Her gün aynı saatte yatıp kalkmaya çalışın; hafta sonu da.</li>
+  <li>Öğleden sonra kafeini (kahve, çay, enerji içeceği) azaltın.</li>
+  <li>Yatmadan önceki yarım saati ekransız geçirin.</li>
+  <li>Gün içinde 5 dakikalık molalar verin: omuzlarınızı 5 saniye kaldırıp bırakın, birkaç kez tekrarlayın.</li>
+  <li>Düzenli fiziksel etkinlik (haftada birkaç gün yürüyüş bile) stresi azaltır.</li></ul>`}
+};
+let bTimer=null;
+function stopBreath(){if(bTimer){clearInterval(bTimer);bTimer=null}const o=$("orb");if(o){o.classList.remove("in");$("orb-t").textContent="Hazır";$("b-start").textContent="Başlat";$("b-cnt").textContent="2:00"}}
+function startBreath(){if(bTimer){stopBreath();return}let t=120,ph=0;const o=$("orb"),lab=$("orb-t");$("b-start").textContent="Durdur";
+  const step=()=>{const inhale=ph%10<5;o.classList.toggle("in",inhale);lab.textContent=inhale?"Nefes al":"Nefes ver";
+    $("b-cnt").textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`};
+  step();bTimer=setInterval(()=>{t--;ph++;if(t<=0){stopBreath();$("b-cnt").textContent="Tamamlandı";return}step()},1000)}
+function planList(){return ["p1","p2","p3"].map(id=>$(id)?$(id).value.trim():"").filter(Boolean)}
+
+
+
+// ---- Oyun göstergesi: üstte üç dal, alan netleşince kısa bildirim ----
+let doneSeen={D:false,A:false,S:false},toastT=null;
+function hud(st,all){$("hud").innerHTML=ORDER.map(s=>`<i class="${all||(st&&st[s].done)?"on":""}">${SHORT[s]}</i>`).join("")}
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("show"),2200)}
+function gameTick(){const st=states(hist.slice(0,pos));hud(st,false);
+  for(const s of ORDER){if(st[s].done&&!doneSeen[s]){doneSeen[s]=true;if(pos>0)toast(`${SHORT[s]} dalı çiçek açtı`)}if(!st[s].done)doneSeen[s]=false}}
+// ---- "Bu soru neden seçildi?" paneli: yalnızca seçimi ve netliği gösterir, düzeyi göstermez ----
+const AREA_NOM={D:"Depresyon",A:"Kaygı",S:"Stres"};
+function whyQ(q){const el=$("why-in");if(!el||!q)return;const h=hist.slice(0,pos),all=states(h),st=all[q.s],sub=CAT.subs[q.s];
+  const cand=st.info.map((v,i)=>({i,v})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);const mx=cand.length?cand[0].v:1;
+  let top=cand.slice(0,3);if(!top.some(x=>x.i===q.i))top[top.length-1]={i:q.i,v:st.info[q.i]};
+  const msg=st.forced
+   ?`<p class="note" style="margin:0 0 14px;font-size:15px">Bu soru <b>güvenliğiniz için</b> her zaman ilk sorulur. Sonraki sorular yanıtlarınıza göre seçilecek.</p>`
+   :`<p class="note" style="margin:0 0 14px;font-size:15px">Bu soru, <b>${AREA_NOM[q.s]} dalı</b> hakkında şu an <b>en çok bilgiyi</b> veren soru. Diğer adaylar daha az şey söylerdi.</p>`;
+  const rows=top.map((x,k)=>`<div class="${x.i===q.i?"on":""}"><span class="r">${k+1}</span><span title="${esc(ITEMS[sub.items[x.i]])}">${esc(ITEMS[sub.items[x.i]])}</span><i><em style="width:${Math.max(4,x.v/mx*100).toFixed(0)}%"></em></i></div>`).join("");
+  const clar=ORDER.map(s=>{const r=all[s];const v=r.done?100:Math.round(Math.max(0,Math.min(1,(1-r.sdth)/(1-0.25)))*100);
+    return `<div class="${r.done?"done":""}"><span>${AREA_NOM[s]}</span><i><em style="width:${v}%"></em></i><b>${r.done?"çiçek açtı":"%"+v}</b></div>`}).join("");
+  el.innerHTML=`<span class="area-chip">${AREA_NOM[q.s]} dalı</span>`+msg+`<p class="k">En iyi 3 aday · bilgi değeri</p><div class="cand">${rows}</div><p class="k">Çiçek açmaya ne kadar kaldı</p><div class="clar">${clar}</div><p class="note">Bir dal yeterince netleşince çiçek açar ve o alanın soruları biter.</p>`}
+// ---- Canlı ders modu: her yanıtta, o kişinin o ana kadarki yanıtları isimsiz gönderilir ----
+// Oturum numarası her sayfa açılışında rastgele üretilir, hiçbir yerde saklanmaz ve kimseyle ilişkilendirilmez.
+const LIVE_SID=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36).slice(-4);
+function liveSend(done){
+  const url=window.CANLI_URL;if(!url||url.indexOf("https://script.google.com/")!==0)return;
+  const ans={};hist.forEach(x=>{ans[x.it]=x.v});
+  try{fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({sid:LIVE_SID,ans,done:!!done})}).catch(()=>{})}catch(e){}
+}
+
+// ---- Ağaç sahnesi: her yanıt bir yaprak ve bir halka; netleşen dal çiçek açar ----
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,SHORT={D:"Depresyon",A:"Kaygı",S:"Stres"};
+const TREE_LAST={};
+function treeAt(el,id,o){const prev=TREE_LAST[id]||{D:0,A:0,S:0};const nf={};ORDER.forEach(s=>nf[s]=Math.min(prev[s],(o.counts||{})[s]||0));
+  TREE_LAST[id]={...(o.counts||{D:0,A:0,S:0})};
+  const big=id==="in",W=big?360:620,H=big?220:200;
+  $(el).querySelector(".tw").innerHTML=DassTree.wrap({full:20,cap:8,...o,id,newFrom:nf,w:W,h:H,scale:big?1.3:1.22,labels:true,labelSize:big?14:13},`preserveAspectRatio="xMidYMid ${big?"meet":"slice"}" role="img" aria-label="Yanıt verdikçe büyüyen bir ağaç"`)}
+function mountScene(el,id){$(el).innerHTML=`<div class="tw"></div><div class="cap" id="${id}-cap"></div>`}
+function countsOf(h){const c={D:0,A:0,S:0};h.forEach(x=>c[x.s]++);return c}
+const EPI=[["Bölüm 1 · Tohum","Her yanıtınız bu küçük ağaca bir yaprak ve gövdesine bir halka ekler."],
+ ["Bölüm 2 · Dallar","Üç dal var: Depresyon, Kaygı, Stres. Hangi alandan soru soruluyorsa o dal parlar ve büyür."],
+ ["Bölüm 3 · Çiçek","Bir alan yeterince netleşince o dal çiçek açar. Üç dal da çiçek açınca test kendiliğinden biter."]];
+const EPI_T=[{n:0,counts:{D:0,A:0,S:0}},{n:7,counts:{D:2,A:3,S:2},active:"A"},{n:14,counts:{D:4,A:5,S:5},done:{D:1,A:1,S:1}}];
+let epi=0,epiT=null;
+function epiShow(k){epi=k;const c=$("in-cap");if(!c)return;
+  c.innerHTML=`<span><b>${EPI[k][0]}</b><br>${EPI[k][1]}</span><span class="dots">${EPI.map((_,i)=>`<i class="${i===k?"on":""}"></i>`).join("")}</span><button type="button" id="epi-n">${k<2?"Sonraki":"Baştan"}</button>`;
+  $("epi-n").onclick=()=>{clearInterval(epiT);epiT=null;epiShow((epi+1)%3)};
+  if(k===0)TREE_LAST.in={D:0,A:0,S:0};
+  treeAt("sc-intro","in",EPI_T[k])}
+mountScene("sc-intro","in");epiShow(0);if(!RM)epiT=setInterval(()=>epiShow((epi+1)%3),5500);
+mountScene("sc-q","q");mountScene("sc-res","r");hud(null,false);
+function sceneQ(q){const h=hist.slice(0,pos),st=states(h),c=countsOf(h),done={};ORDER.forEach(s=>done[s]=st[s].done);
+  treeAt("sc-q","q",{n:pos,counts:c,active:q?q.s:null,done});
+  const fl=ORDER.filter(s=>st[s].done).map(s=>SHORT[s]);
+  $("q-cap").innerHTML=q?`<span>Ağaç şimdi <b>${SHORT[q.s]}</b> dalını büyütüyor · <b>${pos}</b> halka. ${fl.length?`Çiçek açan: ${fl.join(", ")}.`:""}</span>`:""}
+function sceneRes(){const c=countsOf(hist);TREE_LAST.r={D:0,A:0,S:0};
+  treeAt("sc-res","r",{n:hist.length,counts:c,done:{D:1,A:1,S:1}});
+  $("r-cap").innerHTML=`<span><b>Ağacınızın ${hist.length} halkası var.</b> ${hist.length} soruda tamamladınız; üç dal da çiçek açtı. Aşağıda üç alanın nasıl göründüğünü okuyabilirsiniz.</span>`}
+$("start").addEventListener("click",()=>{hist=[];pos=0;doneSeen={D:false,A:false,S:false};stopBreath();clearInterval(epiT);epiT=null;show("s-q");renderQ()});
+$("back").addEventListener("click",()=>{if(pos>0){pos--;renderQ()}else show("s-intro")});
+$("again").addEventListener("click",()=>{hist=[];stopBreath();hud(null,false);show("s-intro")});
+
+function current(){if(pos<hist.length)return hist[pos];return nextQ(hist)}
+function renderQ(){
+  const q=current();if(!q){result();return}
+  sceneQ(q);whyQ(q);gameTick();
+  const done=pos,rest=pos<hist.length?hist.length-pos+remaining(hist):remaining(hist);
+  $("pbar").style.width=Math.min(95,done/(done+rest)*100)+"%";$("ptext").textContent=`${pos+1}. soru`;
+  $("qtext").textContent=ITEMS[q.it];
+  const cur=pos<hist.length?hist[pos].v:undefined;
+  $("answers").innerHTML=OPTS.map((o,v)=>`<button class="ans" type="button" role="radio" aria-checked="${cur===v}" data-v="${v}"><span class="n">${v+1}</span>${esc(o)}</button>`).join("");
+  $("back").textContent=pos===0?"← Girişe dön":"← Önceki soru";
+  const first=$("answers").querySelector('[aria-checked="true"]')||$("answers").firstElementChild;first.focus({preventScroll:true});
+}
+function choose(v){const q=current();if(!q)return;
+  if(pos<hist.length){if(hist[pos].v!==v){hist=hist.slice(0,pos);hist.push({...q,v})}}  // yanıt değişirse sonraki sorular yeniden seçilir
+  else hist.push({...q,v});
+  liveSend(false);
+  document.querySelectorAll(".ans").forEach(b=>b.setAttribute("aria-checked",+b.dataset.v===v));
+  setTimeout(()=>{pos++;renderQ()},180)}
+$("answers").addEventListener("click",e=>{const b=e.target.closest(".ans");if(b)choose(+b.dataset.v)});
+document.addEventListener("keydown",e=>{if($("s-q").hidden)return;const k=+e.key;if(k>=1&&k<=4){e.preventDefault();choose(k-1)}
+  else if(e.key==="ArrowLeft"||e.key==="Backspace"){if(document.activeElement.tagName!=="INPUT"){e.preventDefault();$("back").click()}}});
+
+let RES=null;
+function lvOf(s,x){return CUTS[s].filter(c=>x>=c).length}
+function result(){
+  const st=states(hist);const out={};let anyHigh=false;
+  for(const s of ORDER){const r=st[s];const sc=Math.max(0,Math.min(42,r.mean));let lv=0;CUTS[s].forEach(t=>{if(Math.round(r.mean)>=t)lv++});
+    const L=Math.max(0,Math.round(r.mean-1.2816*r.sd)),H=Math.min(42,Math.round(r.mean+1.2816*r.sd));
+    out[s]={sc,lv,high:r.high,L,H};anyHigh=anyHigh||r.high}
+  const ans={};hist.forEach(x=>ans[x.it]=x.v);
+  const q21=ans[21];
+  $("alert").innerHTML="";
+  $("calm").textContent=q21>=2?"Konuşmak istersen: ALO 182 ya da üniversitenin psikolojik danışma merkezi.":"";
+  $("res-h").textContent=anyHigh?"Son bir hafta sizin için zorlu geçmiş görünüyor":"Belirgin bir yükseklik görünmüyor";
+  $("res-p").innerHTML=anyHigh?"Yanıtlarınız en az bir alanda orta ya da daha yüksek düzeyde belirtiye işaret ediyor. Bu bir tanı değildir, ama bir uzmanla konuşmak için iyi bir neden olabilir."
+    :"Yanıtlarınız son bir haftada orta düzeyin altında belirtiye işaret ediyor. Yine de kendinizi iyi hissetmiyorsanız bir uzmanla konuşmaktan çekinmeyin.";
+  $("areas").innerHTML=["D","A","S"].map(s=>{const r=out[s];
+    const segs=[0,1,2,3,4].map(i=>`<i class="${i<=r.lv?"on":""}" style="${i<=r.lv?`background:var(--l${r.lv})`:""}"></i>`).join("");
+    return `<div class="area"><div class="row"><h3>${AREA[s]}</h3><span class="lvl">${LV[r.lv]}</span></div>
+      <div class="scalewrap"><div class="scale" role="img" aria-label="${AREA[s]}: ${LV[r.lv]}; tahmini aralık ${LV[lvOf(s,r.L)]} ile ${LV[lvOf(s,r.H)]} arası">${segs}</div>
+      <div class="band" style="left:${bandPos(s,r.L)}%;width:${Math.max(1.5,bandPos(s,r.H+1)-bandPos(s,r.L))}%"></div></div>
+      <div class="scale-l">${LV.map(l=>`<span>${l}</span>`).join("")}</div>
+      <p>${AREA_DESC[s]} gibi belirtiler. ${r.lv>=2?"Bu alanda belirtileriniz orta ya da daha yüksek düzeyde.":r.high?"Sınırda: test bu alanı hafif gösteriyor, ancak tam ölçekte orta düzeyde çıkma olasılığı da var.":"Bu alanda belirtileriniz orta düzeyin altında görünüyor."}</p></div>`}).join("");
+  const steps=anyHigh?[
+    "Belirtiler iki haftadan uzun sürüyorsa ya da işinizi, okulunuzu, ilişkilerinizi zorluyorsa <b>aile hekiminize</b> başvurun.",
+    "<b>MHRS</b> (mhrs.gov.tr ya da ALO 182) üzerinden psikiyatri polikliniğine randevu alabilirsiniz.",
+    "Öğrenciyseniz üniversitenizin <b>psikolojik danışma merkezi</b> ücretsiz görüşme sunabilir.",
+    "Bu sayfadaki düzeyleri görüşmede paylaşabilirsiniz; ama asıl önemli olan, nasıl hissettiğinizi anlatmanızdır.",
+    "Kendinize zarar verme düşüncesi olursa beklemeyin: <b>112</b>."]
+   :["Uyku, hareket ve sevdiğiniz insanlarla vakit geçirmek ruh hâlinizi korumanıza yardımcı olur.",
+    "Belirtiler artarsa ya da iki haftadan uzun sürerse <b>aile hekiminize</b> başvurun.",
+    "Destek almak için sorunun büyümesini beklemenize gerek yok; MHRS (ALO 182) üzerinden randevu alabilirsiniz."];
+  $("steps").innerHTML=steps.map(t=>`<li>${t}</li>`).join("");
+  $("nq").textContent=`${hist.length} soru yanıtladınız.`;
+  const hi=ORDER.filter(s=>out[s].lv>=2||out[s].high),rest=ORDER.filter(s=>!hi.includes(s));
+  const card=s=>`<div class="tool"><div class="for">${TOOLS[s].for}</div><h3>${TOOLS[s].title}</h3>${TOOLS[s].html}</div>`;
+  $("care").innerHTML=(hi.length?`<h2>Kendinize iyi bakmak için</h2><p>Sonucunuza göre seçildi. Bunlar tedavi değildir; bir uzmanla görüşmenin yerini tutmaz.</p>${hi.map(card).join("")}`
+     :`<h2>Kendinize iyi bakmak için</h2><p>Belirtileriniz orta düzeyin altında. Yine de bu araçlar zor günlerde işe yarayabilir.</p>`)
+    +(rest.length?`<details><summary>${hi.length?"Diğer araçlar":"Araçlar"}</summary>${rest.map(card).join("")}</details>`:"");
+  $("b-start")&&$("b-start").addEventListener("click",startBreath);
+  const stones=()=>{const sv=$("stones");if(!sv)return;const f=["p1","p2","p3"].map(i=>!!$(i).value.trim());const cs=sv.querySelectorAll("circle");
+    f.forEach((on,i)=>cs[i].setAttribute("fill",on?"#ffd86b":"#e3ebef"));const n=f.lastIndexOf(true);$("walker").style.transform=`translate(${n<0?0:[50,150,250][n]}px,${n<0?0:[2,6,-4][n]}px)`};
+  ["p1","p2","p3"].forEach(i=>$(i)&&$(i).addEventListener("input",stones));
+  $("chips")&&$("chips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const f=["p1","p2","p3"].map($).find(i=>!i.value.trim());if(f){f.value=c.textContent;f.focus();stones()}});
+  $("review").innerHTML=ORDER.map(s=>{const rows=hist.filter(x=>x.s===s);return `<h4>${AREA[s]}</h4><table>${rows.map(x=>`<tr><td>${esc(ITEMS[x.it])}</td><td>${OPTS[x.v]}</td></tr>`).join("")}</table>`}).join("");
+  RES={out,ans,n:hist.length};
+  show("s-res");sceneRes();hud(null,true);liveSend(true);
+}
+$("about").innerHTML=INFO.about;
+$("print").addEventListener("click",()=>{if(!RES)return;const d=new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+  const plan=planList();
+  $("psum").innerHTML=`<h1>Ruh hâli taraması: özet</h1><p>${d} · ${RES.n} soru · DASS-42 Türkçe (Uncu, Bayram ve Bilgel) maddeleriyle uyarlamalı tarama</p>
+  <h2>Son 1 haftadaki belirtiler</h2><table><tr><th>Alan</th><th>Düzey</th><th>Tahmini aralık</th></tr>${ORDER.map(s=>{const r=RES.out[s];
+    return `<tr><td>${AREA[s]}</td><td>${LV[r.lv]}${r.lv<2&&r.high?" (sınırda)":""}</td><td>${LV[lvOf(s,r.L)]}${lvOf(s,r.L)!==lvOf(s,r.H)?" – "+LV[lvOf(s,r.H)]:""}</td></tr>`}).join("")}</table>
+  ${RES.ans[21]>=1?`<p><b>Not:</b> "Hayatın değersiz olduğunu hissettim" sorusuna "${OPTS[RES.ans[21]]}" yanıtı verildi.</p>`:""}
+  ${plan.length?`<h2>Bu hafta için planladığım küçük adımlar</h2><ol>${plan.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`:""}
+  <h2>Yanıtlar</h2><table>${hist.map(x=>`<tr><td>${AREA[x.s]}</td><td>${esc(ITEMS[x.it])}</td><td>${OPTS[x.v]}</td></tr>`).join("")}</table>
+  <p class="note">Bu özet tanı değildir. Düzeyler DASS'ı geliştirenlerin araştırma eşikleridir; puanlar az soruyla tahmin edildiği için aralık olarak verilmiştir. Test henüz Türkçe yanıtlarla doğrulanmamıştır. Değerlendirme bir hekim ya da ruh sağlığı uzmanınca yapılmalıdır. Acil durumda 112.</p>`;
+  window.print()});
+}
+</script>
+</body>
+</html>

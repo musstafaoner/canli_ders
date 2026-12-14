@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sınıfın canlı tablosu · Ruh hâli kısa taraması</title>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Nunito",system-ui,sans-serif;background:linear-gradient(180deg,#0b1f2c,#16405a);color:#f3f7f9;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3{font-family:"Fredoka","Nunito",sans-serif}
+.top{display:flex;align-items:center;gap:24px;padding:18px 32px}
+.top h1{font-size:30px;font-weight:700;flex:1}
+.stat{background:#12344a;border-radius:18px;padding:10px 20px;box-shadow:0 5px 0 #071822;text-align:center;min-width:140px}
+.stat b{display:block;font-family:"Fredoka",sans-serif;font-size:34px;color:#ffd86b;line-height:1.1}
+.stat span{font-size:14px;color:#9fc3d3}
+.mode{display:flex;background:#12344a;border-radius:999px;padding:5px;box-shadow:0 5px 0 #071822}
+.mode button{font:600 17px "Fredoka",sans-serif;border:0;background:none;color:#9fc3d3;padding:9px 18px;border-radius:999px;cursor:pointer}
+.mode button.on{background:#ffd86b;color:#3a2a00}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:#9fc3d3}
+.live i{width:12px;height:12px;border-radius:50%;background:#3ad17a;animation:blink 1.4s ease-in-out infinite}
+.live.off i{background:#e85d4a;animation:none}
+@keyframes blink{50%{opacity:.35}}
+main{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr;gap:24px;padding:0 32px 22px}
+.side{display:flex;flex-direction:column;gap:18px}
+.qr{background:#fff;border-radius:22px;padding:16px;box-shadow:0 8px 0 #071822;display:flex;flex-direction:column;align-items:center;gap:8px}
+.qr #qr svg{width:236px;height:236px;display:block}
+.qr p{color:#0e1c24;font-weight:800;font-size:16px;text-align:center}
+.qr small{color:#48565f;font-size:12px;word-break:break-all;text-align:center}
+.note{font-size:15px;color:#9fc3d3;line-height:1.45}
+.mainwrap{position:relative;display:flex;flex-direction:column;gap:18px;min-height:0}
+.stage{flex:1;min-height:0;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 #071822;background:#16405a;position:relative}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:none}
+.card{background:#12344a;border-radius:20px;padding:14px 20px;box-shadow:0 6px 0 #071822;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 14px}
+.card .dot{width:22px;height:22px;border-radius:50% 0 50% 0;transform:rotate(45deg);grid-row:span 2}
+.card h2{font-size:24px}
+.card b{font-family:"Fredoka",sans-serif;font-size:28px;color:#ffd86b;text-align:right}
+.card span{font-size:14px;color:#9fc3d3}
+.meter{grid-column:1/-1;height:9px;border-radius:5px;background:#203239;overflow:hidden}
+.meter em{display:block;height:9px;background:linear-gradient(90deg,#0b6e8f,#3fa7c9);border-radius:5px;transition:width .8s ease}
+.legend{display:flex;gap:16px;font-size:14px;color:#9fc3d3;flex-wrap:wrap}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:50% 0 50% 0;transform:rotate(45deg);margin-right:6px;vertical-align:-1px}
+.wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#0b1f2cee,#16405aee);transition:opacity .6s;border-radius:24px}
+.wait.hide{opacity:0;pointer-events:none}
+.wait h2{font-size:52px}
+.wait .big{font-family:"Fredoka",sans-serif;font-size:96px;color:#ffd86b;line-height:1}
+.wait #qr2{background:#fff;padding:18px;border-radius:24px}
+.wait #qr2 svg{width:300px;height:300px;display:block}
+.wait p{font-size:20px;color:#c9dce4;text-align:center;max-width:820px}
+.tr-pop{transform-box:fill-box;transform-origin:center;animation:trpop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes trpop{from{transform:scale(0)}}
+.tr-glow{opacity:.85;animation:trglow 1.4s ease-in-out infinite alternate}
+@keyframes trglow{to{opacity:.35}}
+.tr-sway{animation:trsway 6s ease-in-out infinite alternate}
+@keyframes trsway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media (prefers-reduced-motion: reduce){.tr-pop,.tr-glow,.tr-sway{animation:none}}
+@media (prefers-reduced-motion: reduce){.live i{animation:none}.meter em{transition:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1 id="title">Sınıf ağacı</h1>
+  <div class="mode" role="tablist" aria-label="Görünüm"><button type="button" id="m-agac" class="on">Tek büyük ağaç</button><button type="button" id="m-orman">Sınıf ormanı</button></div>
+  <div class="stat"><b id="sN">0</b><span>katılan</span></div>
+  <div class="stat"><b id="sD">0</b><span>bitiren</span></div>
+  <div class="stat"><b id="sQ">–</b><span>ortalama soru</span></div>
+  <span class="live" id="live"><i></i><span id="liveT">bağlanıyor…</span></span>
+</div>
+<main>
+  <div class="side">
+    <div class="qr"><div id="qr"></div><p>Okut ve katıl</p><small id="url"></small></div>
+    <p class="note">Yanıtlar isimsiz toplanır; ad, e-posta, cihaz ya da saat bilgisi alınmaz. Tablo en az <b>5 kişi</b> yanıt verince açılır.</p>
+    <p class="note" id="explain"></p>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="mainwrap">
+    <div class="stage" id="stage"></div>
+    <div class="cards" id="cards"></div>
+    <div class="wait" id="wait">
+      <h2>Ağaç birazdan büyümeye başlıyor</h2>
+      <div class="big"><span id="wN">0</span> / 5</div>
+      <div id="qr2"></div>
+      <p>Telefonunla QR kodu okut, testi çöz. En az 5 kişi yanıt verdiğinde sınıfın ağacı burada canlı büyüyecek.</p>
+    </div>
+  </div>
+</main>
+<script>
+// Uyarlamalı test (CAT) — src/cat.py ile birebir aynı hesap (Kademeli Tepki Modeli, EAP, en yüksek bilgi).
+// Tarayıcıda index.html'e gömülür; Node'da test için require edilebilir.
+const DassCAT = (() => {
+  const G = 81, GRID = Array.from({length: G}, (_, i) => -4 + 8 * i / (G - 1));
+  const pdf = GRID.map(t => Math.exp(-t * t / 2) / Math.sqrt(2 * Math.PI));
+  const ps = pdf.reduce((a, b) => a + b, 0), LOGPRIOR = pdf.map(p => Math.log(p / ps));
+
+  // Standart normal birikimli dağılım (W. J. Cody erfc yaklaşımı, göreli hata < 1e-15 düzeyinde)
+  function erfc(x) {
+    const z = Math.abs(x);
+    let r;
+    if (z < 0.5) {
+      const t = x * x;
+      const p = [3.16112374387056560e00, 1.13864154151050156e02, 3.77485237685302021e02, 3.20937758913846947e03, 1.85777706184603153e-1];
+      const q = [2.36012909523441209e01, 2.44024637934444173e02, 1.28261652607737228e03, 2.84423683343917062e03];
+      let xn = p[4] * t, xd = t;
+      for (let i = 0; i < 3; i++) { xn = (xn + p[i]) * t; xd = (xd + q[i]) * t; }
+      return 1 - x * (xn + p[3]) / (xd + q[3]);
+    } else if (z < 4) {
+      const c = [5.64188496988670089e-1, 8.88314979438837594e00, 6.61191906371416295e01, 2.98635138197400131e02, 8.81952221241769090e02, 1.71204761263407058e03, 2.05107837782607147e03, 1.23033935479799725e03, 2.15311535474403846e-8];
+      const d = [1.57449261107098347e01, 1.17693950891312499e02, 5.37181101862009858e02, 1.62138957456669019e03, 3.29079923573345963e03, 4.36261909014324716e03, 3.43936767414372164e03, 1.23033935480374942e03];
+      let xn = c[8] * z, xd = z;
+      for (let i = 0; i < 7; i++) { xn = (xn + c[i]) * z; xd = (xd + d[i]) * z; }
+      r = (xn + c[7]) / (xd + d[7]);
+    } else {
+      const p = [3.05326634961232344e-1, 3.60344899949804439e-1, 1.25781726111229246e-1, 1.60837851487422766e-2, 6.58749161529837803e-4, 1.63153871373020978e-2];
+      const q = [2.56852019228982242e00, 1.87295284992346725e00, 5.27905102951428412e-1, 6.05183413124413191e-2, 2.33520497626869185e-3];
+      const t = 1 / (z * z);
+      let xn = p[5] * t, xd = t;
+      for (let i = 0; i < 4; i++) { xn = (xn + p[i]) * t; xd = (xd + q[i]) * t; }
+      r = t * (xn + p[4]) / (xd + q[4]);
+      r = (0.5641895835477563 - r) / z;
+    }
+    const zz = Math.trunc(z * 16) / 16, del = (z - zz) * (z + zz);
+    r = Math.exp(-zz * zz) * Math.exp(-del) * r;
+    return x < 0 ? 2 - r : r;
+  }
+  const Phi = x => 0.5 * erfc(-x / Math.SQRT2);
+
+  function prepare(a, b) {           // a[I], b[I][3] → P[I][G][4], E, V, info
+    const I = a.length, P = [], E = [], V = [], INF = [];
+    for (let i = 0; i < I; i++) {
+      const Pi = [], Ei = [], Vi = [], Ii = [];
+      for (let g = 0; g < G; g++) {
+        const st = b[i].map(bb => 1 / (1 + Math.exp(-a[i] * (GRID[g] - bb))));
+        const up = [1, ...st], lo = [...st, 0];
+        const p = up.map((u, k) => Math.min(1, Math.max(1e-12, u - lo[k])));
+        const w = st.map(s => s * (1 - s)), wu = [0, ...w], wl = [...w, 0];
+        let e = 0, e2 = 0, inf = 0;
+        for (let k = 0; k < 4; k++) { e += k * p[k]; e2 += k * k * p[k]; const dp = a[i] * (wu[k] - wl[k]); inf += dp * dp / p[k]; }
+        Pi.push(p); Ei.push(e); Vi.push(e2 - e * e); Ii.push(inf);
+      }
+      P.push(Pi); E.push(Ei); V.push(Vi); INF.push(Ii);
+    }
+    return {P, E, V, INF};
+  }
+
+  function makeSub(par, cfg, s) {
+    const items = par.items[s], pre = prepare(par.a[s], par.b[s]);
+    const firstIdx = par.first && par.first[s] != null ? items.indexOf(par.first[s]) : -1;
+    return {s, items, pre, cut: par.cut[s], pthr: par.p_thr[s], firstIdx, cfg};
+  }
+
+  // Bir alt ölçeğin durumu: yanıtlar listesinden baştan hesaplanır (geri dönmeyi basitleştirir)
+  function state(sub, answers) {      // answers: [{i: madde sırası, v: 0-3}]
+    const ll = new Array(G).fill(0), used = new Array(sub.items.length).fill(false);
+    let known = 0;
+    for (const {i, v} of answers) { for (let g = 0; g < G; g++) ll[g] += Math.log(sub.pre.P[i][g][v]); used[i] = true; known += v; }
+    let mx = -Infinity; const lp = ll.map((l, g) => { const x = l + LOGPRIOR[g]; if (x > mx) mx = x; return x; });
+    let w = lp.map(x => Math.exp(x - mx)); const ws = w.reduce((a, b) => a + b, 0); w = w.map(x => x / ws);
+    let eap = 0, e2 = 0; for (let g = 0; g < G; g++) { eap += w[g] * GRID[g]; e2 += w[g] * GRID[g] * GRID[g]; }
+    const sdth = Math.sqrt(Math.max(0, e2 - eap * eap));
+    let m1 = 0, m2 = 0;
+    for (let g = 0; g < G; g++) {
+      let mg = 0, vg = 0;
+      for (let i = 0; i < used.length; i++) if (!used[i]) { mg += sub.pre.E[i][g]; vg += sub.pre.V[i][g]; }
+      m1 += w[g] * mg; m2 += w[g] * (vg + mg * mg);
+    }
+    const mean = known + m1, sd = Math.sqrt(Math.max(m2 - m1 * m1, 1e-9));
+    const pmod = sd < 1e-4 ? (mean >= sub.cut ? 1 : 0) : 1 - Phi((sub.cut - 0.5 - mean) / sd);
+    const n = answers.length, c = sub.cfg;
+    const done = n >= c.max_items || (n >= c.min_items && (sdth < c.se_stop || pmod < c.p_lo || pmod > c.p_hi));
+    let next = -1;
+    if (!done) {
+      if (n === 0 && sub.firstIdx >= 0) next = sub.firstIdx;
+      else {
+        let gi = 0, best = Infinity; for (let g = 0; g < G; g++) { const dd = Math.abs(GRID[g] - eap); if (dd < best) { best = dd; gi = g; } }
+        let bi = -Infinity; for (let i = 0; i < used.length; i++) if (!used[i] && sub.pre.INF[i][gi] > bi) { bi = sub.pre.INF[i][gi]; next = i; }
+      }
+    }
+    // Açıklama paneli için: her kullanılmamış maddenin şu anki tahmindeki bilgi değeri
+    let gi2 = 0, b2 = Infinity; for (let g = 0; g < G; g++) { const dd = Math.abs(GRID[g] - eap); if (dd < b2) { b2 = dd; gi2 = g; } }
+    const info = used.map((u, i) => u ? null : sub.pre.INF[i][gi2]);
+    return {mean, sd, pmod, n, done, next, high: pmod >= sub.pthr - 1e-9, sdth, info, forced: n === 0 && sub.firstIdx >= 0, w, eap};
+  }
+
+  function create(par) {
+    const cfg = {min_items: par.min_items, max_items: par.max_items, se_stop: par.se_stop, p_lo: par.p_lo, p_hi: par.p_hi};
+    const subs = {}; for (const s of ["D", "A", "S"]) subs[s] = makeSub(par, cfg, s);
+    return {subs, state, GRID};
+  }
+  return {create, Phi};
+})();
+if (typeof module !== "undefined") module.exports = DassCAT;
+
+// Ağaç sahnesi: her yanıt ağaca bir yaprak ve gövdeye bir halka ekler.
+// Üç ana dal: Depresyon (sol), Kaygı (orta), Stres (sağ). Netleşen alanın dalı çiçek açar.
+// Ağacın boyu yalnızca yanıt sayısını gösterir; puan ya da "yaş" anlamı yoktur.
+const DassTree = (() => {
+  const ANG = {D: -148, A: -90, S: -32}, NAME = {D: "Depresyon", A: "Kaygı", S: "Stres"}, ORD = ["D", "A", "S"];
+  const r01 = k => { const x = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+  const f1 = x => x.toFixed(1);
+  // o: {w,h,n,full,counts,cap,maxLeaves,leafR,active,done,leafColor,newFrom,labels,dark,bare,id}
+  function svg(o) {
+    const W = o.w || 360, H = o.h || 170, gy = H - 16, cx = W / 2, S = o.scale || H / 170, id = o.id || "t";
+    const grow = Math.min(1, (o.n || 0) / (o.full || 30));
+    const th = (22 + grow * 44) * S, tw = (4 + grow * 7) * S, ty = gy - th;
+    const sky = o.dark ? ["#16405a", "#0b1f2c"] : ["#bfe4f4", "#eef8fc"];
+    let out = o.bare ? "" : `<defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+      <rect width="${W}" height="${H}" fill="url(#${id}-sky)"/>
+      ${o.dark ? "" : `<circle cx="${W - 40 * S}" cy="${30 * S}" r="${14 * S}" fill="#ffe08a"/>`}
+      <ellipse cx="${cx}" cy="${gy + 30 * S}" rx="${W * 0.62}" ry="${38 * S}" fill="${o.dark ? "#2f6b3f" : "#9bd27a"}"/>
+      <ellipse cx="${cx}" cy="${gy + 2 * S}" rx="${tw * 3 + 14 * S}" ry="${5 * S}" fill="${o.dark ? "#24542f" : "#7dbb5c"}"/>`;
+    let tree = `<path d="M${f1(cx - tw)} ${gy} Q${f1(cx - tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx - tw * 0.42)} ${f1(ty)} L${f1(cx + tw * 0.42)} ${f1(ty)} Q${f1(cx + tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx + tw)} ${gy}Z" fill="#8a5a3b"/>`;
+    let leaves = "", flowers = "", labels = "";
+    ORD.forEach((s, si) => {
+      const c = (o.counts && o.counts[s]) || 0, g = Math.min(1, c / (o.cap || 14));
+      const L = (12 + g * 52) * S, a = ANG[s] * Math.PI / 180;
+      const bx = cx + Math.cos(a) * L, by = ty + Math.sin(a) * L * 0.85;
+      const mx = cx + Math.cos(a) * L * 0.5 + (s === "A" ? 0 : 0), my = ty + Math.sin(a) * L * 0.42 - 6 * S;
+      const bw = (2.5 + g * 3.5) * S;
+      if (o.active === s) tree += `<path class="tr-glow" d="M${f1(cx)} ${f1(ty + 2)} Q${f1(mx)} ${f1(my)} ${f1(bx)} ${f1(by)}" stroke="#ffd86b" stroke-width="${f1(bw + 7 * S)}" fill="none" stroke-linecap="round"/>`;
+      tree += `<path d="M${f1(cx)} ${f1(ty + 2)} Q${f1(mx)} ${f1(my)} ${f1(bx)} ${f1(by)}" stroke="#7a4e33" stroke-width="${f1(bw)}" fill="none" stroke-linecap="round"/>`;
+      const m = Math.min(c, o.maxLeaves || 14), lr = (o.leafR || 6) * S * (m > 60 ? 0.62 : m > 25 ? 0.8 : 1);
+      const spread = (7 + g * 16) * S * (o.spreadK || 1), col = (o.leafColor && o.leafColor[s]) || "#5cb85c", nf = o.newFrom ? o.newFrom[s] : m;
+      for (let i = 0; i < m; i++) {
+        const t = 0.3 + 0.7 * Math.sqrt(r01(i * 7.1 + si * 31));
+        const px = (1 - t) * (1 - t) * cx + 2 * (1 - t) * t * mx + t * t * bx, py = (1 - t) * (1 - t) * ty + 2 * (1 - t) * t * my + t * t * by;
+        const ox = (r01(i * 3.3 + si * 11) - 0.5) * 2 * spread, oy = (r01(i * 5.7 + si * 17) - 0.6) * 2 * spread * 0.8;
+        const rot = Math.round(r01(i * 9.1 + si) * 180), pop = i >= nf;
+        leaves += `<g transform="translate(${f1(px + ox)} ${f1(py + oy)}) rotate(${rot})"><ellipse class="${pop ? "tr-pop" : ""}" style="${pop ? `animation-delay:${((i - nf) * 0.05).toFixed(2)}s` : ""}" rx="${f1(lr)}" ry="${f1(lr * 0.55)}" fill="${col}" stroke="#2f6b2f" stroke-opacity=".35" stroke-width="${f1(0.8 * S)}"/></g>`;
+      }
+      if (o.done && o.done[s]) for (let k = 0; k < 6; k++) {
+        const fx = bx + (r01(k * 4.1 + si * 5) - 0.5) * 2 * spread, fy = by + (r01(k * 6.3 + si * 7) - 0.5) * 1.6 * spread, fr = 3.4 * S;
+        flowers += `<g transform="translate(${f1(fx)} ${f1(fy)})"><g class="tr-pop" style="animation-delay:${(0.1 + k * 0.07).toFixed(2)}s">${[0, 72, 144, 216, 288].map(d => `<circle cx="${f1(Math.cos(d * Math.PI / 180) * fr)}" cy="${f1(Math.sin(d * Math.PI / 180) * fr)}" r="${f1(fr * 0.75)}" fill="#ffb3c7"/>`).join("")}<circle r="${f1(fr * 0.6)}" fill="#ffd86b"/></g></g>`;
+      }
+      if (o.labels) {
+        const txt = (o.labelText && o.labelText[s]) || NAME[s], lx = bx + (s === "D" ? -10 : s === "S" ? 10 : 0) * S, ly = by - spread - 8 * S;
+        labels += `<text x="${f1(lx)}" y="${f1(ly)}" text-anchor="${s === "D" ? "end" : s === "S" ? "start" : "middle"}" font-family="Fredoka,Nunito,sans-serif" font-weight="600" font-size="${f1(o.labelSize || 13 * S)}" fill="${o.dark ? "#f3f7f9" : "#1d3a48"}" paint-order="stroke" stroke="${o.dark ? "#0b1f2c" : "#ffffff"}" stroke-width="${f1((o.labelSize || 13 * S) / 4.3)}">${txt}</text>`;
+      }
+    });
+    out += `<g class="tr-sway" style="transform-origin:${f1(cx)}px ${gy}px">${tree}${leaves}${flowers}</g>${labels}`;
+    return out;
+  }
+  const wrap = (o, attrs = "") => `<svg viewBox="0 0 ${o.w || 360} ${o.h || 170}" ${attrs}>${svg(o)}</svg>`;
+  const CSS = `.tr-pop{transform-box:fill-box;transform-origin:center;animation:trpop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes trpop{from{transform:scale(0)}}
+.tr-glow{opacity:.85;animation:trglow 1.4s ease-in-out infinite alternate}
+@keyframes trglow{to{opacity:.35}}
+.tr-sway{animation:trsway 6s ease-in-out infinite alternate}
+@keyframes trsway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media (prefers-reduced-motion: reduce){.tr-pop,.tr-glow,.tr-sway{animation:none}}`;
+  return {svg, wrap, CSS, NAME};
+})();
+if (typeof module !== "undefined") module.exports = DassTree;
+
+</script>
+<script>
+"use strict";
+const CATP={"items": {"D": [3, 5, 10, 13, 16, 17, 21, 24, 26, 31, 34, 37, 38, 42], "A": [2, 4, 7, 9, 15, 19, 20, 23, 25, 28, 30, 36, 40, 41], "S": [1, 6, 8, 11, 12, 14, 18, 22, 27, 29, 32, 33, 35, 39]}, "a": {"D": [2.565855368215701, 2.2145848055690776, 3.037023123566034, 2.848550901149808, 2.5376200442983543, 2.897985293664882, 3.5689432501186777, 2.340212261904099, 2.4148592582094746, 2.2426772536802377, 3.0598473199151246, 2.711104580591219, 3.4640314345496543, 1.6060689875408096], "A": [1.0819043395507624, 1.9764567766734369, 2.169079564531053, 1.8727017096970504, 1.6494041866350984, 1.3637281006249293, 2.1256018076285734, 1.641349188341218, 1.6648283644375934, 2.359871563071282, 1.5816304027716401, 2.1219739009478755, 1.8993428421010448, 1.9251663343011054], "S": [2.3388740253575215, 1.959003826891141, 1.959912861304745, 2.555806484720584, 1.7968644059990435, 1.325152661217881, 1.4580583969000118, 2.0074735158115575, 2.21757955571773, 2.2516777899134786, 1.7592912491378758, 1.8355986550324106, 1.7085745838223672, 2.107996925366142]}, "b": {"D": [[-0.6623270479883017, 0.47127777880742394, 1.2422882148267949], [-1.0606423104359473, 0.10053699913967287, 0.9008839118022256], [-0.7155537128201332, 0.1384350814457887, 0.7657087786184287], [-1.2715208183729914, -0.21617407449339654, 0.4727469404185483], [-0.9150033096113086, 0.07880307129718564, 0.7793034633195564], [-0.9188573666263934, -0.09961491600843952, 0.49170603561845583], [-0.5211276573587245, 0.2370376073215712, 0.785370795075887], [-0.973482860757943, 0.21585016096717366, 1.0225780926639791], [-1.200128907470008, -0.09212444831723388, 0.6945406851433252], [-0.9155155895078483, 0.2937497309105046, 1.1187411444616944], [-0.9099348554057826, -0.06270539479986004, 0.5197765896156042], [-0.6483742869029526, 0.24541486838489163, 0.8549974271400849], [-0.5335665223557959, 0.188932586340671, 0.7039546159215182], [-1.5777371951124026, -0.10498125411504361, 0.8732023268834505]], "A": [[-0.6391750462725476, 0.7128799904358569, 1.674445218266954], [-0.16067104169249094, 0.8367354498071929, 1.6035894184119535], [-0.12706864346905217, 0.853627145613272, 1.572004874782193], [-1.3184564544821455, -0.11630102408062362, 0.7452920517097226], [-0.006952752183500157, 1.1244249142499783, 1.972892220394483], [-0.11669629571966056, 0.9944603515013076, 1.8007972160636163], [-0.666430305007858, 0.3079351644920629, 1.0497925352017154], [0.5152636356313062, 1.640130688404776, 2.4751587355549507], [-0.5628336656256504, 0.5475266209329752, 1.4337869861824277], [-0.56227896499603, 0.4626431957899048, 1.2161337975243662], [-0.9922069700729356, 0.2627490768288863, 1.2174551374787497], [-0.6212751034300923, 0.39699393580909426, 1.0968409950397353], [-1.1966811269289508, -0.11138609541307364, 0.7001311507332588], [-0.19600729748644297, 0.8572822105595939, 1.5821977496340387]], "S": [[-1.3044185935229737, -0.03968748689466026, 0.8073092793904579], [-1.212887273618553, 0.07709679038123059, 0.9586961948619132], [-1.0932990461162302, 0.17262725762934056, 1.0432530509275708], [-1.4055093882903302, -0.28643977264324105, 0.48684408324654116], [-0.9981139790416448, 0.2061084682343259, 1.1465579225388158], [-1.439108032889093, 0.026406784999169375, 0.990834095452953], [-1.2140863561818682, 0.1523290292262312, 1.142346700768988], [-0.9238510678929795, 0.35659128920397765, 1.2555197534036688], [-1.250080176119683, -0.015105856171252499, 0.8132269260689515], [-1.259162205807939, -0.08537184189225945, 0.7226954542310117], [-1.2132136504585704, 0.223631803606154, 1.2187967189497257], [-0.9994341889761336, 0.2290799383909351, 1.1861948332418533], [-1.0216678507377226, 0.4631112699460843, 1.4686440511955432], [-1.1055684871791867, 0.21203555815059993, 1.1200688260446643]]}, "p_thr": {"D": 0.47186635493410045, "A": 0.6278451135521507, "S": 0.42576546982402186}, "cut": {"D": 14, "A": 10, "S": 19}, "first": {"D": 21}, "se_stop": 0.25, "min_items": 2, "max_items": 10, "p_lo": 0.05, "p_hi": 0.95, "total_items": {"mean": 12.329684169734547, "p10": 6.0, "p50": 11.0, "p90": 20.0, "max": 29, "le15": 0.7222437512110056}}, ITEMS={"1": "Oldukça önemsiz şeyler için üzüldüğümü farkettim", "2": "Ağzımda kuruluk olduğunu farkettim", "3": "Hiç olumlu duygu yaşayamadığımı farkettim", "4": "Soluk almada zorluk çektim (örneğin fizik egzersiz yapmadığım halde aşırı hızlı nefes alma, nefessiz kalma gibi)", "5": "Hiçbir şey yapamaz oldum", "6": "Olaylara aşırı tepki vermeye meyilliyim", "7": "Bir sarsaklık duygusu vardı (sanki bacaklarım beni taşıyamayacakmış gibi)", "8": "Kendimi gevşetip salıvermek zor geldi", "9": "Kendimi, beni çok tedirgin ettiği için sona erdiğinde çok rahatladığım durumların içinde buldum", "10": "Hiçbir beklentimin olmadığı hissine kapıldım", "11": "Keyfimin pek kolay kaçırılabildiği hissine kapıldım", "12": "Sinirsel enerjimi çok fazla kullandığımı hissettim", "13": "Kendimi üzgün ve depressif hissettim", "14": "Herhangi bir şekilde geciktirildiğimde (asansörde, trafik ışıklarında, bekletildiğimde) sabırsızlandığımı hissettim", "15": "Baygınlık hissine kapıldım", "16": "Neredeyse herşeye karşı olan ilgimi kaybettiğimi hissettim", "17": "Birey olarak değersiz olduğumu hissettim", "18": "Alıngan olduğumu hissettim", "19": "Fizik egzersiz veya aşırı sıcak hava olmasa bile belirgin biçimde terlediğimi gözledim (örneğin ellerim terliyordu)", "20": "Geçerli bir neden olmadığı halde korktuğumu hissettim", "21": "Hayatın değersiz olduğunu hissettim", "22": "Gevşeyip rahatlamakta zorluk çektim", "23": "Yutma güçlüğü çektim", "24": "Yaptığım işlerden zevk almadığımı farkettim", "25": "Fizik egzersiz söz konusu olmadığı halde kalbimin hareketlerini hissettim (kalp atışlarımın hızlandığını veya düzensizleştiğini hissettim)", "26": "Kendimi perişan ve hüzünlü hissettim", "27": "Kolay sinirlendirilebildiğimi farkettim", "28": "Panik haline yakın olduğumu hissettim", "29": "Bir şey canımı sıktığında kolay sakinleşemediğimi farkettim", "30": "Önemsiz fakat alışkın olmadığım bir işin altından kalkamayacağım korkusuna kapıldım", "31": "Hiçbir şey bende heyecan uyandırmıyordu", "32": "Birşey yaparken ikide bir rahatsız edilmeyi hoş göremediğimi farkettim", "33": "Sinirlerimin gergin olduğunu hissettim", "34": "Oldukça değersiz olduğumu hissettim", "35": "Beni yaptığım işten alıkoyan şeylere dayanamıyordum", "36": "Dehşete düştüğümü hissettim", "37": "Gelecekte ümit veren birşey göremedim", "38": "Hayatın anlamsız olduğu hissine kapıldım", "39": "Kışkırtılmakta olduğumu hissettim", "40": "Panikleyip kendimi aptal durumuna düşüreceğim durumlar nedeniyle endişelendim", "41": "Vücudumda (örneğin ellerimde) titremeler oldu", "42": "Bir iş yapmak için gerekli olan ilk adımı atmada zorlandım"};
+const CAT=DassCAT.create(CATP), ORDER=["D","A","S"], NAME={D:"Depresyon",A:"Kaygı",S:"Stres"}, G=CAT.GRID.length, GRID=CAT.GRID;
+const CUTS={D:[10,14,21,28],A:[8,10,15,20],S:[15,19,26,34]}, LV=["Normal","Hafif","Orta","İleri","Çok ileri"];
+const LEAF=["#5cc25c","#a6d64a","#e6c84a","#ec9a45","#c4744a"];   // yaprak rengi = sınıf ortalamasının düzeyi (yeşilden sonbahara)
+const MIN_N=5, POLL_MS=2500;
+const $=id=>document.getElementById(id);
+let MODE=new URLSearchParams(location.search).get("gorunum")==="orman"?"orman":"agac";
+
+// ---- QR ----
+const APP_URL=new URL("index.html",location.href).href.replace(/index\.html$/,"");
+function drawQR(el){if(!window.qrcode){el.innerHTML='<p style="color:#0e1c24;padding:20px">QR kütüphanesi yüklenemedi</p>';return}
+  const q=qrcode(0,"M");q.addData(APP_URL);q.make();el.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}
+$("url").textContent=APP_URL;drawQR($("qr"));drawQR($("qr2"));
+
+// ---- Görünüm seçimi ----
+function setMode(m){MODE=m;$("m-agac").classList.toggle("on",m==="agac");$("m-orman").classList.toggle("on",m==="orman");
+  $("title").textContent=m==="agac"?"Sınıf ağacı":"Sınıf ormanı";
+  $("explain").innerHTML=m==="agac"
+   ?"<b>Tek büyük ağaç.</b> Sınıftan gelen her yanıt bu ağaca bir yaprak ekler. Üç dal üç alanı gösterir; yaprakların rengi o alandaki sınıf ortalamasının düzeyidir. Bir dalda çoğu kişi netleşince o dal çiçek açar."
+   :"<b>Sınıf ormanı.</b> Her katılımcının bir fidanı var; fidan yalnızca yanıt sayısıyla büyür, puan göstermez. Testi bitirenin fidanı çiçek açar. Sınıf ortalaması aşağıdaki kartlarda.";
+  $("legend").innerHTML=m==="agac"?LV.map((l,k)=>`<span><i style="background:${LEAF[k]}"></i>${l}</span>`).join(""):"";
+  history.replaceState(null,"",location.pathname+"?"+(DEMO?"demo=1&":"")+"gorunum="+m);
+  prevLeaves={D:0,A:0,S:0};prevForest=[];if(last)draw(last)}
+$("m-agac").onclick=()=>setMode("agac");$("m-orman").onclick=()=>setMode("orman");
+
+// ---- Kartlar ----
+$("cards").innerHTML=ORDER.map(s=>`<div class="card"><span class="dot" id="d${s}" style="background:#55707d"></span><h2>${NAME[s]}</h2><b id="v${s}">–</b><span id="k${s}">bekleniyor</span><span id="c${s}" style="text-align:right"></span><div class="meter"><em id="m${s}" style="width:0%"></em></div></div>`).join("");
+
+// ---- Veri ----
+function compute(rows){
+  const people=rows.filter(r=>r.a&&Object.keys(r.a).length>0);
+  const out={n:people.length,done:people.filter(r=>r.d).length,areas:{},nq:null,people:people.map(r=>({n:Object.keys(r.a).length,d:!!r.d}))};
+  const qd=out.people.filter(p=>p.d).map(p=>p.n);out.nq=qd.length?qd.reduce((a,b)=>a+b,0)/qd.length:null;
+  for(const s of ORDER){const sub=CAT.subs[s];let k=0,ms=0,cl=0,cnt=0,dn=0;
+    for(const r of people){const ans=[];for(const it in r.a){const i=sub.items.indexOf(Number(it));if(i>=0)ans.push({i,v:r.a[it]})}
+      if(!ans.length)continue;const st=CAT.state(sub,ans);k++;cnt+=ans.length;ms+=Math.max(0,Math.min(42,st.mean));if(st.done)dn++;
+      cl+=st.done?1:Math.max(0,Math.min(1,(1-st.sdth)/0.75))}
+    const lv=k?CUTS[s].filter(c=>Math.round(ms/k)>=c).length:null;
+    out.areas[s]={k,cnt,mean:k?ms/k:null,clar:k?cl/k:0,lv,doneShare:k?dn/k:0}}
+  return out}
+
+// ---- Çizim ----
+let prevLeaves={D:0,A:0,S:0},prevForest=[],last=null;
+function stageSize(){const el=$("stage");return [Math.max(400,el.clientWidth),Math.max(300,el.clientHeight)]}
+function drawTree(o){const [W,H]=stageSize();const counts={},col={},done={},lab={};let active=null,best=0;
+  for(const s of ORDER){const a=o.areas[s];counts[s]=a.cnt;const d=a.cnt-prevLeaves[s];if(d>best){best=d;active=s}
+    col[s]=a.k>=MIN_N?LEAF[a.lv]:"#7fa08a";done[s]=a.k>=MIN_N&&a.doneShare>=0.5;lab[s]=a.k>=MIN_N?`${NAME[s]} · ${LV[a.lv]}`:NAME[s]}
+  const svg=DassTree.svg({w:W,h:H,scale:H/250,n:o.n?ORDER.reduce((t,s)=>t+o.areas[s].cnt,0):0,full:Math.max(60,o.n*12),
+    counts,cap:Math.max(14,o.n*4.5),maxLeaves:180,leafR:6,spreadK:1.9,labelSize:26,active,done,leafColor:col,newFrom:{...prevLeaves},labels:true,labelText:lab,dark:true,id:"big"});
+  $("stage").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sınıfın yanıtlarıyla büyüyen ağaç">${svg}</svg>`;
+  prevLeaves={...counts}}
+function drawForest(o){const [W,H]=stageSize();const P=o.people,N=P.length;
+  const cols=Math.min(10,Math.max(4,Math.ceil(Math.sqrt(N*2.2)))),rows=Math.max(1,Math.ceil(N/cols));
+  let body=`<defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16405a"/><stop offset="1" stop-color="#0b1f2c"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#fsky)"/><ellipse cx="${W/2}" cy="${H*1.12}" rx="${W*0.8}" ry="${H*0.8}" fill="#2f6b3f"/><ellipse cx="${W/2}" cy="${H*1.25}" rx="${W*0.7}" ry="${H*0.62}" fill="#34774a"/>`;
+  const top=H*0.3,rowH=(H*0.68-10)/rows;
+  P.forEach((p,i)=>{const r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,N-r*cols);
+    const sc=0.75+0.25*(r+1)/rows,tw=Math.min(W/cols*1.15,rowH*2.6)*sc,th=tw*0.62;
+    const x=W/2+(c-(inRow-1)/2)*(W*0.92/cols)+((r%2)?W*0.02:0)-tw/2,y=top+(r+1)*rowH-th;
+    const k=Math.ceil(p.n/3),cnt={D:Math.min(k,p.n),A:Math.min(k,Math.max(0,p.n-k)),S:Math.max(0,p.n-2*k)};
+    const pv=prevForest[i]||0,pk=Math.ceil(pv/3),nf={D:Math.min(pk,pv),A:Math.min(pk,Math.max(0,pv-pk)),S:Math.max(0,pv-2*pk)};
+    body+=`<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" viewBox="0 0 300 186" overflow="visible">${DassTree.svg({w:300,h:186,n:p.n,full:16,counts:cnt,cap:5,maxLeaves:10,leafR:7,done:p.d?{D:1,A:1,S:1}:null,newFrom:nf,bare:true,id:"f"+i})}</svg>`});
+  $("stage").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Her katılımcı için bir fidan">${body}</svg>`;
+  prevForest=P.map(p=>p.n)}
+function cards(o){for(const s of ORDER){const a=o.areas[s];
+  if(a.k>=MIN_N){$("v"+s).textContent=LV[a.lv];$("d"+s).style.background=LEAF[a.lv];$("k"+s).textContent=`${a.k} kişi · ${a.cnt} yanıt`}
+  else{$("v"+s).textContent="–";$("d"+s).style.background="#55707d";$("k"+s).textContent=a.k?`${a.k} kişi · en az ${MIN_N} gerekli`:"bekleniyor"}
+  const c=Math.round(a.clar*100);$("c"+s).textContent=a.k?`netlik %${c}`:"";$("m"+s).style.width=c+"%"}}
+function draw(o){const open=o.n>=MIN_N;$("wait").classList.toggle("hide",open);if(!open)return;
+  if(MODE==="agac")drawTree(o);else drawForest(o);cards(o)}
+function render(o){last=o;$("sN").textContent=o.n;$("sD").textContent=o.done;$("sQ").textContent=o.nq==null?"–":o.nq.toFixed(1).replace(".",",");
+  $("wN").textContent=Math.min(o.n,MIN_N);draw(o)}
+addEventListener("resize",()=>{if(last){prevLeaves={D:0,A:0,S:0};prevForest=[];draw(last);prevLeaves=Object.fromEntries(ORDER.map(s=>[s,last.areas[s].cnt]));prevForest=last.people.map(p=>p.n)}});
+
+// ---- Bağlantı: Google E-Tablo, ya da ?demo=1 ile prova ----
+const DEMO=new URLSearchParams(location.search).has("demo");
+let demoRows=[];
+function demoTick(){ // prova: modelden rastgele hayali kişiler üretip adım adım yanıtlatır
+  if(demoRows.length<34&&Math.random()<0.6)demoRows.push({th:{D:randn()-0.2,A:randn()-0.2,S:randn()},a:{},d:false,h:[]});
+  for(const p of demoRows){if(p.d||Math.random()<0.45)continue;let any=false;
+    for(const s of ORDER){const sub=CAT.subs[s];const ans=p.h.filter(x=>x.s===s).map(x=>({i:x.i,v:x.v}));const st=CAT.state(sub,ans);if(st.done)continue;
+      const gi=GRID.reduce((b,t,g)=>Math.abs(t-p.th[s])<Math.abs(GRID[b]-p.th[s])?g:b,0);const pr=sub.pre.P[st.next][gi];let u=Math.random(),v=0;for(;v<3;v++){u-=pr[v];if(u<0)break}
+      p.h.push({s,i:st.next,v});p.a[sub.items[st.next]]=v;any=true;break}
+    if(!any)p.d=true}
+  return {rows:demoRows.map(p=>({a:p.a,d:p.d}))}}
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+async function poll(){
+  try{let data;
+    if(DEMO)data=demoTick();
+    else{const url=window.CANLI_URL;if(!url||url.indexOf("https://script.google.com/")!==0)throw new Error("config.js içinde adres yok");
+      const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});data=await r.json()}
+    render(compute(data.rows||[]));$("live").classList.remove("off");$("liveT").textContent=DEMO?"prova modu":"canlı";
+  }catch(e){$("live").classList.add("off");$("liveT").textContent="bağlantı yok: "+e.message}
+  setTimeout(poll,DEMO?1500:POLL_MS)}
+setMode(MODE);poll();
+</script>
+</body>
+</html>
