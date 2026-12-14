@@ -115,7 +115,7 @@ main{padding-block:32px 48px}
     <div><b>Tanı değildir</b><span>bir uzmanla görüşmenin yerini tutmaz</span></div>
   </div>
   <p>Her yanıtınızdan sonra, durumunuzu en iyi netleştirecek bir sonraki soru seçilir. Belirtileriniz yeterince netleşince test kendiliğinden biter; bu yüzden soru sayısı kişiden kişiye değişir.</p>
-  <p class="livenote"><b>Canlı ders gösterimi.</b> Yanıtların isimsiz olarak sınıf ortalamasına eklenir; ad ya da cihaz bilgisi alınmaz. Katılmak gönüllüdür.</p><button class="btn" type="button" id="start">Başla</button>
+  <p class="livenote"><b>Canlı ders gösterimi.</b> Yanıtların isimsiz olarak sınıf ortalamasına eklenir; ad ya da cihaz bilgisi alınmaz. Katılmak gönüllüdür.</p><button class="btn" type="button" id="start" style="font-size:16px;padding:8px 22px;min-height:0;border-radius:12px">Başla</button>
   <p class="fine">Sorular, Depresyon Anksiyete Stres Ölçeği'nin (DASS) Türkçe uyarlamasından alınmıştır (Uncu, Bayram ve Bilgel).</p>
  </div></div>
 </section>
@@ -331,8 +331,7 @@ main .wrap>section.screen{background:var(--bg);border-radius:28px;padding:28px 2
 @media(max-width:560px){main .wrap>section.screen{padding:20px 16px 24px;border-radius:22px}}
 .scene{border-radius:22px!important;box-shadow:0 6px 0 #081720}
 .facts div{border-radius:18px;background:light-dark(#eaf5f9,#16262d)}
-.btn{border-radius:14px;box-shadow:0 4px 0 light-dark(#073247,#2c6f8c);transition:transform .08s,box-shadow .08s;font-weight:600;font-size:16px;padding:9px 20px!important;min-height:0!important}
-.actions .btn{width:auto!important;flex:0 0 auto}
+.btn{border-radius:16px;box-shadow:0 6px 0 light-dark(#073247,#2c6f8c);transition:transform .08s,box-shadow .08s;font-weight:600;font-size:20px}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 light-dark(#073247,#2c6f8c)}
 .btn.ghost{box-shadow:0 5px 0 var(--line);border-radius:16px;background:var(--bg)}
 .ans{border-radius:18px!important;border:3px solid var(--line)!important;box-shadow:0 5px 0 var(--line);transition:transform .08s,box-shadow .08s,border-color .2s,background .2s!important;font-weight:600}
@@ -385,10 +384,7 @@ footer{background:transparent!important}
  #sc-q .cap{min-height:0;padding:8px 14px;font-size:14.5px}
  .qmain .scene{margin-bottom:12px!important;flex:none}
  .prog{margin-bottom:10px}
- .qmain>*{flex-shrink:0}
- .qtext{font-size:clamp(20px,3.2vh,30px)!important;margin-bottom:12px!important;min-height:0!important}
- .qtext.long{font-size:clamp(18px,2.7vh,26px)!important}
- .qmain:has(.qtext.long) #sc-q svg{height:clamp(96px,15vh,220px)!important}
+ .qtext{font-size:clamp(22px,3.6vh,32px)!important;margin-bottom:12px!important;min-height:0!important}
  .answers{gap:clamp(6px,1.1vh,10px)!important}
  .ans{min-height:clamp(46px,6.6vh,62px)!important;padding-block:6px!important}
  .qnav{margin-top:auto;padding-top:10px}
@@ -697,7 +693,6 @@ $("again").addEventListener("click",()=>{hist=[];stopBreath();hud(null,false);sh
 function current(){if(pos<hist.length)return hist[pos];return nextQ(hist)}
 function renderQ(){
   const q=current();if(!q){result();return}
-  $("qtext").classList.toggle("long",ITEMS[q.it].length>48);
   sceneQ(q);whyQ(q);gameTick();
   const done=pos,rest=pos<hist.length?hist.length-pos+remaining(hist):remaining(hist);
   $("pbar").style.width=Math.min(95,done/(done+rest)*100)+"%";$("ptext").textContent=`${pos+1}. soru`;
