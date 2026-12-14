@@ -205,7 +205,7 @@ const DassTree = (() => {
   // o: {w,h,n,full,counts,cap,maxLeaves,leafR,active,done,leafColor,newFrom,labels,dark,bare,id}
   function svg(o) {
     const W = o.w || 360, H = o.h || 170, gy = H - 16, cx = W / 2, S = o.scale || H / 170, id = o.id || "t";
-    const grow = Math.min(1, (o.n || 0) / (o.full || 30));
+    const grow = Math.sqrt(Math.min(1, (o.n || 0) / (o.full || 30)));
     const th = (22 + grow * 44) * S, tw = (4 + grow * 7) * S, ty = gy - th;
     const sky = o.dark ? ["#16405a", "#0b1f2c"] : ["#bfe4f4", "#eef8fc"];
     let out = o.bare ? "" : `<defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
@@ -216,7 +216,7 @@ const DassTree = (() => {
     let tree = `<path d="M${f1(cx - tw)} ${gy} Q${f1(cx - tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx - tw * 0.42)} ${f1(ty)} L${f1(cx + tw * 0.42)} ${f1(ty)} Q${f1(cx + tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx + tw)} ${gy}Z" fill="#8a5a3b"/>`;
     let leaves = "", flowers = "", labels = "";
     ORD.forEach((s, si) => {
-      const c = (o.counts && o.counts[s]) || 0, g = Math.min(1, c / (o.cap || 14));
+      const c = (o.counts && o.counts[s]) || 0, g = Math.sqrt(Math.min(1, c / (o.cap || 14)));
       const L = (12 + g * 52) * S, a = ANG[s] * Math.PI / 180;
       const bx = cx + Math.cos(a) * L, by = ty + Math.sin(a) * L * 0.85;
       const mx = cx + Math.cos(a) * L * 0.5 + (s === "A" ? 0 : 0), my = ty + Math.sin(a) * L * 0.42 - 6 * S;

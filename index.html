@@ -32,7 +32,7 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion: reduce){.tr-pop,.tr-glow,.tr-sway{animation:none}}
 </style>
 <script src="config.js"></script>
-<style>.livenote{font-size:15px;background:light-dark(#fff6d6,#2c2610);border-radius:14px;padding:10px 14px;margin:0 0 14px}</style>
+<style>.livenote{font-size:13.5px;line-height:1.4;background:light-dark(#fff6d6,#2c2610);border-radius:12px;padding:7px 12px;margin:0 0 10px}</style>
 </head>
 <body>
 
@@ -73,7 +73,7 @@ main{padding-block:32px 48px}
 .scene{position:relative;margin:0 0 22px;border-radius:14px;overflow:hidden;background:linear-gradient(#bfe4f4,#eef8fc)}
 .scene .tw svg{display:block;width:100%}
 .scene svg{display:block;width:100%;height:auto}
-#sc-q svg{height:180px}
+#sc-q svg{height:200px}
 #sc-q .cap{min-height:0;padding:8px 14px 10px;font-size:14.5px}
 .cap{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0d2433;color:#e9f3f7;padding:10px 16px 12px;font-size:15.5px;line-height:1.4;min-height:58px}
 .cap b{color:#ffd86b}
@@ -115,7 +115,7 @@ main{padding-block:32px 48px}
     <div><b>Tanı değildir</b><span>bir uzmanla görüşmenin yerini tutmaz</span></div>
   </div>
   <p>Her yanıtınızdan sonra, durumunuzu en iyi netleştirecek bir sonraki soru seçilir. Belirtileriniz yeterince netleşince test kendiliğinden biter; bu yüzden soru sayısı kişiden kişiye değişir.</p>
-  <p class="livenote"><b>Canlı ders gösterimi.</b> Yanıtların isimsiz olarak sınıf ortalamasına eklenir; ad, e-posta ya da cihaz bilgisi alınmaz. Katılmak gönüllüdür, istediğin an bırakabilirsin.</p><button class="btn" type="button" id="start">Başla</button>
+  <p class="livenote"><b>Canlı ders gösterimi.</b> Yanıtların isimsiz olarak sınıf ortalamasına eklenir; ad ya da cihaz bilgisi alınmaz. Katılmak gönüllüdür.</p><button class="btn" type="button" id="start" style="font-size:16px;padding:8px 22px;min-height:0;border-radius:12px">Başla</button>
   <p class="fine">Sorular, Depresyon Anksiyete Stres Ölçeği'nin (DASS) Türkçe uyarlamasından alınmıştır (Uncu, Bayram ve Bilgel).</p>
  </div></div>
 </section>
@@ -366,6 +366,13 @@ footer{background:transparent!important}
  /* giriş */
  .igrid{display:grid;grid-template-columns:1.05fr 1fr;gap:36px;height:100%;align-items:center}
  .igrid .scene{margin:0!important}
+ .igrid>*:last-child{max-height:100%;overflow-y:auto;padding-right:4px}
+ .igrid h1{font-size:clamp(28px,5.6vh,52px)!important;margin-bottom:6px!important}
+ .igrid .lede{font-size:clamp(15px,2.6vh,19px)!important;margin-bottom:12px!important}
+ .igrid .facts{margin:10px 0!important}
+ .igrid .facts div{padding:clamp(8px,1.6vh,16px) 14px!important}
+ .icol-b>p:not(.lede):not(.fine){font-size:clamp(14px,2.4vh,17px)}
+ .igrid .livenote{font-size:13.5px!important}
  #sc-intro svg{height:auto;max-height:54vh}
  .icol-b{overflow-y:auto;max-height:100%;padding-right:4px}
  .icol-b .facts{grid-template-columns:1fr 1fr 1fr;margin:14px 0}
@@ -373,7 +380,7 @@ footer{background:transparent!important}
  /* soru */
  .qgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;height:100%;align-items:stretch}
  .qmain{display:flex;flex-direction:column;min-height:0;height:100%}
- #sc-q svg{height:clamp(110px,23vh,210px)!important}
+ #sc-q svg{height:clamp(150px,26vh,280px)!important}
  #sc-q .cap{min-height:0;padding:8px 14px;font-size:14.5px}
  .qmain .scene{margin-bottom:12px!important}
  .prog{margin-bottom:10px}
@@ -385,7 +392,7 @@ footer{background:transparent!important}
  /* sonuç */
  .rgrid{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:24px;height:100%}
  .rcol{overflow-y:auto;min-height:0;padding-right:8px}
- #sc-res svg{height:clamp(100px,16vh,160px)}
+ #sc-res svg{height:clamp(130px,20vh,220px)}
  #sc-res .cap{min-height:0;padding:6px 12px;font-size:14px}
  .rcol #alert .alert{padding:14px 16px;margin-bottom:12px}
  .rcol .res-h{font-size:clamp(24px,3.6vh,34px)}
@@ -517,7 +524,7 @@ const DassTree = (() => {
   // o: {w,h,n,full,counts,cap,maxLeaves,leafR,active,done,leafColor,newFrom,labels,dark,bare,id}
   function svg(o) {
     const W = o.w || 360, H = o.h || 170, gy = H - 16, cx = W / 2, S = o.scale || H / 170, id = o.id || "t";
-    const grow = Math.min(1, (o.n || 0) / (o.full || 30));
+    const grow = Math.sqrt(Math.min(1, (o.n || 0) / (o.full || 30)));
     const th = (22 + grow * 44) * S, tw = (4 + grow * 7) * S, ty = gy - th;
     const sky = o.dark ? ["#16405a", "#0b1f2c"] : ["#bfe4f4", "#eef8fc"];
     let out = o.bare ? "" : `<defs><linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
@@ -528,7 +535,7 @@ const DassTree = (() => {
     let tree = `<path d="M${f1(cx - tw)} ${gy} Q${f1(cx - tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx - tw * 0.42)} ${f1(ty)} L${f1(cx + tw * 0.42)} ${f1(ty)} Q${f1(cx + tw * 0.55)} ${f1((gy + ty) / 2)} ${f1(cx + tw)} ${gy}Z" fill="#8a5a3b"/>`;
     let leaves = "", flowers = "", labels = "";
     ORD.forEach((s, si) => {
-      const c = (o.counts && o.counts[s]) || 0, g = Math.min(1, c / (o.cap || 14));
+      const c = (o.counts && o.counts[s]) || 0, g = Math.sqrt(Math.min(1, c / (o.cap || 14)));
       const L = (12 + g * 52) * S, a = ANG[s] * Math.PI / 180;
       const bx = cx + Math.cos(a) * L, by = ty + Math.sin(a) * L * 0.85;
       const mx = cx + Math.cos(a) * L * 0.5 + (s === "A" ? 0 : 0), my = ty + Math.sin(a) * L * 0.42 - 6 * S;
@@ -654,8 +661,10 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches,SHORT={D:"Depres
 const TREE_LAST={};
 function treeAt(el,id,o){const prev=TREE_LAST[id]||{D:0,A:0,S:0};const nf={};ORDER.forEach(s=>nf[s]=Math.min(prev[s],(o.counts||{})[s]||0));
   TREE_LAST[id]={...(o.counts||{D:0,A:0,S:0})};
-  const big=id==="in",W=big?360:620,H=big?220:200;
-  $(el).querySelector(".tw").innerHTML=DassTree.wrap({full:20,cap:8,...o,id,newFrom:nf,w:W,h:H,scale:big?1.3:1.22,labels:true,labelSize:big?14:13},`preserveAspectRatio="xMidYMid ${big?"meet":"slice"}" role="img" aria-label="Yanıt verdikçe büyüyen bir ağaç"`)}
+  const box=$(el).querySelector(".tw"),big=id==="in",H=200,sv=box.querySelector("svg");
+  let asp=big?1.6:(sv&&sv.clientHeight?sv.clientWidth/sv.clientHeight:4);asp=Math.max(1.2,Math.min(7,asp));const W=Math.round(H*asp);
+  box.innerHTML=DassTree.wrap({full:20,cap:8,...o,id,newFrom:nf,w:W,h:H,scale:1.42,labels:true,labelSize:12},`preserveAspectRatio="xMidYMid meet" role="img" aria-label="Yanıt verdikçe büyüyen bir ağaç"`);
+  const s2=box.querySelector("svg");if(!big&&s2&&s2.clientHeight&&Math.abs(s2.clientWidth/s2.clientHeight-asp)>0.15){TREE_LAST[id]=prev;treeAt(el,id,o)}}
 function mountScene(el,id){$(el).innerHTML=`<div class="tw"></div><div class="cap" id="${id}-cap"></div>`}
 function countsOf(h){const c={D:0,A:0,S:0};h.forEach(x=>c[x.s]++);return c}
 const EPI=[["Bölüm 1 · Tohum","Her yanıtınız bu küçük ağaca bir yaprak ve gövdesine bir halka ekler."],
